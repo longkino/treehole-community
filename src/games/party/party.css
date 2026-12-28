@@ -1,0 +1,16 @@
+.game-dialog .party-game {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.party-game:focus-visible {
+  outline: 3px solid #15416b;
+  outline-offset: -3px;
+}

@@ -1,0 +1,90 @@
+[data-ui='button'],
+[data-ui='field'],
+[data-ui='editor'] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+[data-ui='editor'] {
+  resize: none;
+}
+[data-ui='field'],
+[data-ui='editor'] {
+  caret-color: #c44418;
+}
+.field-error {
+  display: block;
+  margin: 6px 0;
+  color: #ae3118;
+  font-size: 14px;
+}
+[data-ui='field'][aria-invalid='true'] {
+  box-shadow: 0 0 0 2px #cc573c;
+}
+.ui-tip {
+  position: fixed;
+  z-index: 130;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  padding: 6px 10px;
+  max-width: calc(100vw - 16px);
+  border-radius: 9px;
+  background: #34312a;
+  color: white;
+  font-size: 13px;
+  font-weight: 520;
+  line-height: 1.5;
+  box-shadow: 0 3px 12px #352b2130;
+}
+
+@media (forced-colors: active) {
+  .entry .button,
+  .account-dialog .button {
+    border: 1px solid ButtonText;
+  }
+  .stack [data-ui='field']:focus-visible,
+  .stack [data-ui='editor']:focus-visible,
+  .comment-form [data-ui='editor']:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+@media (pointer: coarse) {
+  .entry .entry-login,
+  .account-dialog .switch-account .text-action {
+    min-height: 40px;
+  }
+}
+/* The keyboard can reduce the available height without resizing the window. */
+.modal-overlay:has(> .account-dialog) {
+  container-type: size;
+}
+@container (max-height: 460px) {
+  .modal.account-dialog {
+    max-height: calc(var(--overlay-height, 100dvh) - 12px);
+    scroll-padding-block: 4px;
+  }
+  .account-dialog .modal-box {
+    padding: 9px 16px;
+  }
+  .account-dialog .modal-heading {
+    margin-bottom: 6px;
+  }
+  .account-dialog .stack {
+    gap: 8px;
+  }
+  .account-dialog .stack label input,
+  .account-dialog .password {
+    margin-top: 4px;
+  }
+  .account-dialog .notice {
+    padding: 6px 10px;
+    line-height: 1.5;
+  }
+  .account-dialog .avatar-choices {
+    margin-block: 4px;
+  }
+  .account-dialog .password input {
+    scroll-margin-bottom: min(146px, max(0px, 100cqh - 96px));
+  }
+}

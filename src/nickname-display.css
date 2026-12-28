@@ -1,0 +1,44 @@
+.writer,
+.writer > div {
+  min-width: 0;
+}
+.writer .writer-name {
+  flex-wrap: wrap;
+  row-gap: 3px;
+}
+.community-nickname {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.reply .community-nickname {
+  line-height: 1.4;
+}
+.post-head > .icon-button,
+.room-roster-panel li > b {
+  flex: none;
+}
+.post-destination {
+  flex-wrap: wrap;
+}
+.post-destination .community-nickname {
+  max-width: calc(100% - 44px);
+  font-weight: 680;
+}
+.post-destination .hint {
+  max-width: 100%;
+}
+.room-roster-panel li,
+.roster-identity {
+  min-width: 0;
+}
+.roster-identity {
+  display: grid;
+  line-height: 1.25;
+  font-weight: 610;
+}
+.roster-identity span {
+  font-size: 11px;
+  font-weight: 440;
+  color: var(--muted);
+}

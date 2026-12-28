@@ -1,0 +1,56 @@
+.feed-refresh {
+  flex-shrink: 0;
+  min-width: 38px;
+  min-height: 38px;
+  margin-left: auto;
+  padding-inline: 9px;
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.feed-refresh:hover:enabled {
+  background: var(--tint);
+  color: var(--accent-ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .feed-refresh[aria-busy='true'] svg {
+    animation: feed-spin 0.9s linear infinite;
+  }
+  @keyframes feed-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+.feed-more {
+  min-width: 156px;
+  min-height: 44px;
+}
+@media (max-width: 620px) {
+  .feed-refresh span {
+    display: none;
+  }
+}
+@media (max-width: 580px) {
+  .stack.rule-details {
+    gap: 6px;
+  }
+  .stack.rule-details p {
+    margin-bottom: 6px;
+    line-height: 1.65;
+  }
+  .filters .pills {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .filters .pills button {
+    padding-inline: 0;
+    height: 38px;
+  }
+  .feed-refresh,
+  .filters .sort .menu-toggle {
+    min-height: 42px;
+    min-width: clamp(38px, 11vw, 44px);
+  }
+}

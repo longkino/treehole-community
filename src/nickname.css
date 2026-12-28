@@ -1,0 +1,30 @@
+.profile .popover {
+  width: min(230px, 90vw);
+}
+.profile .popover .profile-nickname {
+  display: block;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.4;
+  margin-bottom: 3px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.nickname-community {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--tint);
+  border-radius: 14px;
+}
+.nickname-community > div {
+  min-width: 0;
+}
+.nickname-community strong {
+  display: block;
+  line-height: 1.6;
+}
+.nickname-dialog .stack p {
+  line-height: 1.65;
+}

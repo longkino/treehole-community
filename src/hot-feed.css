@@ -1,0 +1,11 @@
+.hot-feed-update {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 14px 16px;
+  text-align: center;
+  font-size: 14px;
+  color: #665039;
+}

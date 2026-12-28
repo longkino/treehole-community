@@ -1,0 +1,17 @@
+.registration-recovery {
+  display: grid;
+  gap: 10px;
+}
+.registration-recovery [role='alert'] {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #845124;
+}
+.registration-recovery .segments button {
+  min-height: 42px;
+  color: #605b51;
+}
+.registration-recovery .segments [aria-pressed='true'] {
+  color: #af451d;
+  font-weight: 650;
+}

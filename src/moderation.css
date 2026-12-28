@@ -1,0 +1,36 @@
+.admin-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  vertical-align: middle;
+  white-space: nowrap;
+  gap: 3px;
+  padding: 0 6px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 21px;
+  color: #156761;
+  background: #e3f6f2;
+}
+.writer-name:has(.admin-badge) {
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  white-space: nowrap;
+}
+.write-dialog .inline:has(.admin-badge) b {
+  white-space: nowrap;
+}
+.post .confirm button {
+  min-height: 40px;
+  padding-inline: 10px;
+  margin: 4px 8px 0 0;
+}
+@media (max-width: 360px) {
+  .writer-name:has(.admin-badge) {
+    column-gap: 4px;
+  }
+  .writer-name .admin-badge {
+    padding-inline: 4px;
+  }
+}

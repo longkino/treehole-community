@@ -1,0 +1,211 @@
+.notifications {
+  position: relative;
+  flex: none;
+  display: flex;
+}
+.notifications-toggle {
+  position: relative;
+}
+.notifications-toggle[aria-expanded='true'] {
+  color: var(--accent-ink);
+  background: var(--tint);
+}
+.notifications-count {
+  position: absolute;
+  top: -4px;
+  left: 17px;
+  height: 19px;
+  min-width: 19px;
+  border-radius: 20px;
+  padding-inline: 4px;
+  border: 2px solid #fffefa;
+  background: var(--primary);
+  color: #fff;
+  text-align: center;
+  font-size: 10px;
+  line-height: 15px;
+  font-weight: 700;
+}
+.notifications-panel {
+  position: absolute;
+  top: calc(100% + 11px);
+  right: -4px;
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  max-height: min(520px, 100dvh - 96px);
+  background: #fff;
+  box-shadow: 0 9px 32px #362a181e;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  overflow: hidden;
+  z-index: 11;
+}
+.notifications-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 17px;
+  border-bottom: 1px solid var(--line);
+}
+.notifications-heading h2 {
+  flex: none;
+  font-size: 17px;
+}
+.notifications-heading .truncate {
+  font-size: 12px;
+  color: var(--muted);
+}
+.notifications-heading button {
+  margin-left: auto;
+  flex: none;
+  font-size: 13px;
+  gap: 4px;
+}
+.notifications-heading button:disabled {
+  color: #676862;
+}
+.notifications-body {
+  padding: 6px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.inbox-filter {
+  justify-content: center;
+  width: 100%;
+  min-height: 42px;
+  border-radius: 11px;
+  background: var(--tint);
+  margin-bottom: 5px;
+}
+.notifications-empty,
+.notifications-error {
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 14px;
+  text-align: center;
+  padding: 20px;
+}
+.notifications-empty {
+  min-height: 140px;
+  flex-direction: column;
+}
+.notifications-empty svg {
+  color: #b8b6aa;
+}
+.notification-item {
+  width: 100%;
+  padding: 12px;
+  display: flex;
+  align-items: flex-start;
+  text-align: left;
+  border-radius: 11px;
+  gap: 13px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #64655e;
+}
+button.notification-item:hover {
+  background: #f7f7f3;
+}
+.notification-item.unread {
+  background: #fff8f2;
+}
+button.notification-item.unread:hover {
+  background: var(--tint);
+}
+.notification-item + .notification-item {
+  margin-top: 3px;
+}
+.notification-avatar {
+  position: relative;
+  margin-top: 2px;
+}
+.notification-kind {
+  display: grid;
+  position: absolute;
+  bottom: -3px;
+  right: -5px;
+  place-items: center;
+  color: #fff;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 2px solid white;
+  background: var(--accent);
+}
+.notification-kind.like {
+  background: #f05b66;
+}
+.notification-kind.join {
+  background: #74a15c;
+}
+.notification-copy {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+}
+.notification-copy b {
+  color: var(--ink);
+  font-weight: 640;
+}
+.notification-emoji {
+  display: inline-flex;
+  width: 21px;
+  height: 21px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+.notification-emoji .emoji-icon {
+  font-size: 18px;
+}
+.notification-preview {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.notification-meta {
+  color: #686963;
+  font-size: 12px;
+}
+.notification-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: 8px;
+}
+@media (max-width: 790px) {
+  .notifications-panel {
+    max-height: min(520px, 100dvh - 145px - env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 580px) {
+  .notifications {
+    position: static;
+  }
+  .notifications-panel {
+    top: calc(100% + 3px);
+    right: 0;
+    width: min(100%, 360px);
+  }
+  .notifications-count {
+    left: 14px;
+  }
+}
+@media (max-width: 400px) {
+  .notifications + .profile .menu-toggle > svg:last-child:not(:first-child) {
+    display: none;
+  }
+  .right-tools:has(.notifications) {
+    gap: 5px;
+  }
+}

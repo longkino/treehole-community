@@ -1,0 +1,44 @@
+{
+  "name": "treehole",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "build": "tsc --noEmit && vite build && node scripts/check-dist.mjs",
+    "test:continuous": "node scripts/iterate.mjs",
+    "test:friends": "node tests/friends-browser.mjs",
+    "test:parallel": "node tests/parallel-rooms.mjs && node tests/parallel-browser.mjs",
+    "test:recovery": "node tests/reconnect-browser.mjs && node tests/invite-dialog.mjs && node tests/recovery-browser.mjs",
+    "start": "node server/local.js",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:e2e": "node tests/browser.mjs",
+    "test:games": "node tests/game-browser.mjs && node tests/board-browser.mjs",
+    "check": "npm run build && npm test && npm run test:e2e && npm run test:games",
+    "format": "prettier --write src server tests scripts vite.config.ts"
+  },
+  "dependencies": {
+    "@ariakit/react-core": "^0.4.25",
+    "@fontsource-variable/noto-sans-sc": "^6.0.0",
+    "lucide-react": "1.91.0",
+    "phaser": "^3.90.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.180.0",
+    "ws": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.180.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "playwright-core": "1.66.0",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2",
+    "vite": "8.4.2"
+  }
+}
