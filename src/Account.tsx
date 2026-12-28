@@ -314,7 +314,7 @@ export function Account({ mode, profile, close, done, registration, offer }: Pro
               <div className="notice">
                 <ShieldAlert size={18} />
                 <span id={credentialNote}>
-                  用户名和密码是你唯一的登录凭证，永久绑定此账号。请妥善保管，遗失后无法找回或重置。
+                  用户名和密码是你唯一的登录凭证，遗失后无法找回或重置。登录后可凭当前密码修改密码。
                 </span>
               </div>
             </>

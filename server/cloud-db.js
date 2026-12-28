@@ -8,6 +8,7 @@ import emojis from '../migrations/0009_emojis.sql'
 import emojiNotifications from '../migrations/0010_emoji_notifications.sql'
 import systemEmoji from '../migrations/0011_system_emoji.sql'
 import nicknames from '../migrations/0012_member_nicknames.sql'
+import sessionUsers from '../migrations/0013_sessions_by_user.sql'
 import { appointInitialAdmin } from './moderation.js'
 import initial from '../migrations/0001_initial.sql'
 import notifications from '../migrations/0002_notifications.sql'
@@ -28,6 +29,7 @@ export function openCloudDatabase(storage, initialAdmin) {
     emojiNotifications,
     systemEmoji,
     nicknames,
+    sessionUsers,
   ]
   storage.transactionSync(() => {
     sql.exec('CREATE TABLE IF NOT EXISTS schema_versions (version INTEGER PRIMARY KEY)')

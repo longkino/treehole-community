@@ -42,7 +42,8 @@ export type Thread = {
 export type View = 'home' | 'saved' | 'mine' | 'games'
 export type GameId = (typeof games)[number]['id']
 
-export type Panel = 'avatar' | 'nickname' | 'invite' | 'join' | 'write' | 'detail' | 'rules' | GameId
+export type Panel =
+  'avatar' | 'password' | 'nickname' | 'invite' | 'join' | 'write' | 'detail' | 'rules' | GameId
 export const guest: Profile = { user: null, communities: [] }
 export const communityPath = (id: number) => '/api/communities/' + id
 export const message = (e: unknown) => (e instanceof Error ? e.message : '出了点小问题，请稍后重试')
@@ -62,7 +63,12 @@ export const rateLimited = (error: unknown) => error instanceof ApiError && erro
 // profile. Never send the login cookie, username or global user id in JS.
 const contextHeader = 'X-Treehole-Context'
 function session(context = '') {
-  return { context, deadlines: new Map<string, number>(), threads: new Map<string, Promise<Thread>>() }
+  return {
+    context,
+    renewal: undefined as Promise<void> | undefined,
+    deadlines: new Map<string, number>(),
+    threads: new Map<string, Promise<Thread>>(),
+  }
 }
 let tab = session()
 export function resetSession() {
@@ -88,6 +94,22 @@ export function roomProtocol() {
   return tab.context ? 'treehole.' + tab.context : undefined
 }
 export async function api<T>(path: string, body?: object, method?: string): Promise<T> {
+  if (path !== '/api/password') return send<T>(path, body, method)
+  const current = tab
+  if (current.renewal) throw new Error('密码正在更新')
+  const operation = send<T>(path, body, method)
+  // A poll with the previous cookie may get a 401 before the new cookie arrives.
+  current.renewal = operation.then(
+    () => {},
+    () => {},
+  )
+  try {
+    return await operation
+  } finally {
+    current.renewal = undefined
+  }
+}
+async function send<T>(path: string, body?: object, method?: string): Promise<T> {
   const current = tab
   // A reopened dialog may share an outstanding GET. Neither a request
   // started before a write nor one racing it may supply a post-write view.
@@ -124,12 +146,18 @@ export async function api<T>(path: string, body?: object, method?: string): Prom
     invalidateThreadReads()
   }
   const data = await res.json().catch(() => null)
+  if (res.status === 401 && path !== '/api/password' && current.renewal) await current.renewal
   if (current !== tab) throw new Error('登录状态已更换')
   if (!res.ok || !data) {
     if (res.status === 401 && !path.endsWith('/login')) window.dispatchEvent(new Event('signed-out'))
     throw new ApiError(data?.error || '服务暂时不可用，请稍后重试', res)
   }
-  if (path === '/api/me' || path === '/api/login' || path === '/api/register') {
+  if (path === '/api/password') {
+    const context = res.headers.get(contextHeader)
+    if (!data.ok || !context || context === current.context)
+      throw new Error('未能确认密码修改结果，请刷新后再试。')
+    tab = session(context)
+  } else if (path === '/api/me' || path === '/api/login' || path === '/api/register') {
     const context = res.headers.get(contextHeader)
     if (data.user && !context) throw new Error('请刷新页面后再登录')
     if (context !== (tab.context || null)) tab = session(context ?? '')

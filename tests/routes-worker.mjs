@@ -22,6 +22,7 @@ const writes = [
   '/api/register',
   '/api/invites/check',
   '/api/avatar',
+  '/api/password',
   '/api/logout',
   '/api/communities',
   '/api/communities/join',

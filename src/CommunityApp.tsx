@@ -14,6 +14,7 @@ import {
   KeyRound,
   Leaf,
   IdCard,
+  LockKeyhole,
   LogOut,
   MessageSquareText,
   PenLine,
@@ -46,6 +47,7 @@ import {
 import { AdminBadge, Menu, Modal } from './ui'
 import { Account, Invite } from './Account'
 import { Nickname } from './Nickname'
+import { Password } from './Password'
 import { Toast } from './Toast'
 import { Detail, PostCard, Write, type DraftState, type Reactions } from './Posts'
 import { games } from './games/catalog.js'
@@ -215,8 +217,14 @@ function FeedRefresh({ busy, editing, until, onClick }: FeedRefreshProps) {
   )
 }
 
-type Props = { initial: Profile; entered?: number; firstInvite: boolean; onLogout: () => void }
-export default function CommunityApp({ initial, entered, firstInvite, onLogout }: Props) {
+type Props = {
+  initial: Profile
+  entered?: number
+  firstInvite: boolean
+  onLogout: () => void
+  onSessionRenewed: () => void
+}
+export default function CommunityApp({ initial, entered, firstInvite, onLogout, onSessionRenewed }: Props) {
   const [profile, setProfile] = useState(initial)
   const [link, setLink] = useState(() => (firstInvite ? null : roomLink(initial)))
   const [draft, setDraft] = useState<DraftState>('empty')
@@ -772,6 +780,10 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout }
                 <Smile size={17} />
                 更换头像
               </Button>
+              <Button onClick={() => setPanel('password')}>
+                <LockKeyhole size={17} />
+                修改密码
+              </Button>
               <Button onClick={() => setPanel('rules')}>
                 <ShieldCheck size={17} />
                 树洞公约
@@ -930,6 +942,16 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout }
         <Account key={link?.hash ?? panel} mode={panel} profile={profile} close={close} done={done} />
       )}
       {panel === 'invite' && <Invite community={community} close={close} />}
+      {panel === 'password' && (
+        <Password
+          close={close}
+          saved={() => {
+            onSessionRenewed()
+            setPanel((current) => (current === 'password' ? null : current))
+            notify('密码已修改')
+          }}
+        />
+      )}
       {panel === 'nickname' && (
         <Nickname
           key={community.id}

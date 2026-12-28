@@ -17,6 +17,7 @@
       "/api/logout",
       "/api/invites/check",
       "/api/avatar",
+      "/api/password",
       "/api/communities",
       "/api/communities/join",
       "/api/communities/*/posts",

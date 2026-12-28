@@ -3,6 +3,7 @@ import {
   authenticate,
   changeAvatar,
   changeNickname,
+  changePassword,
   checkInvite,
   currentUser,
   communityInvite,
@@ -44,6 +45,10 @@ async function route(request, { DB: db, CREATION_INVITES, LOBBY }, headers) {
   }
   check(user, 401, '请先登录')
   if (pathname === '/api/communities' && method === 'POST') throw new HttpError(403, CREATION_DISABLED)
+  if (method === 'POST' && pathname === '/api/password') {
+    check(context, 403, '请刷新页面后再修改密码')
+    return changePassword(db, request, headers, user.id, body)
+  }
   if (method !== 'GET') await throttle(db, 'write:' + user.id, 90)
 
   if (method === 'POST') {

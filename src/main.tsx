@@ -203,7 +203,10 @@ function App() {
     set(next)
     hint('')
     if (!next.profile.user) resetSession()
-    const signal = (next.profile.user ? 'in:' : 'out:') + Date.now()
+    announce(!!next.profile.user)
+  }
+  function announce(signedIn: boolean) {
+    const signal = (signedIn ? 'in:' : 'out:') + Date.now()
     channel.current?.postMessage(signal)
     try {
       localStorage.setItem(sessionSignal, signal)
@@ -238,6 +241,7 @@ function App() {
           entered={session.entered}
           firstInvite={!!session.firstInvite}
           onLogout={() => update({ profile: guest })}
+          onSessionRenewed={() => announce(true)}
         />
       </Suspense>
     </Recovery>

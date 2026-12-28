@@ -61,6 +61,7 @@ alias 是当前社区的六位匿名编号，avatar 是 0 至 11 的整数。切
 | POST | /api/register               | {username, password, avatar, inviteCode} 或 {username, password, avatar, inviteCode, communityName} | Me，自动登录                                   |
 | POST | /api/login                  | {username, password}                                                                                | Me                                             |
 | POST | /api/logout                 | {}                                                                                                  | {ok:true}                                      |
+| POST | /api/password               | {currentPassword, newPassword}                                                                      | {ok:true}，更新会话及页面标记                  |
 | POST | /api/avatar                 | {avatar}                                                                                            | Me                                             |
 | POST | /api/communities/join       | {code}                                                                                              | {community:Community}，重复加入也成功          |
 | GET  | /api/communities/:id/invite |                                                                                                     | Invite，所有本社区成员                         |
@@ -103,7 +104,9 @@ alias 是当前社区的六位匿名编号，avatar 是 0 至 11 的整数。切
 
 ## 跨标签页的登录状态
 
-注册、登录和已登录的 `GET /api/me` 成功时，响应头 `X-Treehole-Context` 带有本次登录的页面标记。前端仅将它保存在当前页面内存中。后续 HTTP 请求在同名请求头中带回，游戏握手通过 `Sec-WebSocket-Protocol` 传递 `treehole.<页面标记>`。标记与当前 Cookie 不符时，HTTP 接口返回 401，游戏拒绝入座并使用关闭码 4005。旧版客户端可省略标记，所有访问仍需有效会话和社区权限。页面标记不能用于登录。
+`POST /api/password` 仅供已登录用户修改自己的密码，必须带上当前会话的 `X-Treehole-Context`。新旧密码均按 8 至 128 个 Unicode 码点校验，保留原始空白，不能相同。确认字段仅在客户端比较。当前密码错误返回 403，过期会话或失效标记返回 401。每个账号每分钟最多验证 5 次，超限返回 429。改密在一次事务内替换密码并撤销全部旧会话，成功后仅给当前浏览器签发新的 Cookie 和页面标记。游戏连接在下一次复核会话时失效。不提供遗失密码重置。
+
+注册、登录、改密和已登录的 `GET /api/me` 成功时，响应头 `X-Treehole-Context` 带有本次登录的页面标记。前端仅将它保存在当前页面内存中。后续 HTTP 请求在同名请求头中带回，游戏握手通过 `Sec-WebSocket-Protocol` 传递 `treehole.<页面标记>`。标记与当前 Cookie 不符时，HTTP 接口返回 401，游戏拒绝入座并使用关闭码 4005。除修改密码外，旧版客户端可省略标记，所有访问仍需有效会话和社区权限。页面标记不能用于登录。
 
 同浏览器的另一个标签页退出时，当前页面清空内容和未发送草稿，回到邀请入口。其他标签页登录时先卸载原界面，再读取当前会话。普通刷新仍可取消以保留本页草稿。跨标签通知只传事件类型和时间，不包含账号、帖子、邀请码或会话标记。
 

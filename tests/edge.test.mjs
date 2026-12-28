@@ -40,6 +40,9 @@ test('a new visitor, unknown routes and denied requests do not open any store or
   for (const [url, options, status] of [
     ['/robots.txt', {}, 404],
     ['/api/nope', {}, 404],
+    ['/api/password', post, 403],
+    ['/api/password', { ...post, headers: { origin, 'content-type': 'application/json' } }, 401],
+    ['/api/password', { headers }, 404],
     ['/api/communities', post, 403],
     ['/api/communities', { ...post, headers: { origin, 'content-type': 'application/json' } }, 401],
     [path + '/invite', {}, 401],
@@ -96,6 +99,16 @@ test('account, invitation, WebSocket and member request budgets are independent 
     assert.equal(r.headers.get('retry-after'), '60')
     assert.equal((await call({}, url, params)).status, 429)
   }
+  // Password requests also consume the signed-in browser's general API quota.
+  const change = {
+    ...post,
+    headers: {
+      ...post.headers,
+      cookie: 'treehole=' + creationCode(),
+      'X-Treehole-Context': creationCode().slice(0, 22),
+    },
+  }
+  await run('/api/password', change, 'ACCESS_RATE')
   await run('/api/login', post, 'ACCESS_RATE')
   assert.equal((await call(env, '/api/register', post)).status, 429)
   await run('/api/invites/check', post, 'ACCESS_RATE')

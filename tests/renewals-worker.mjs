@@ -44,18 +44,19 @@ async function call(path, player, body) {
   })
   assert.equal(response.status, 200, path + ' responded ' + response.status)
   const data = await response.json()
-  if (path !== 'register') return data
-  const [member] = data.communities
+  if (!['register', 'login', 'password'].includes(path)) return data
+  const member = data.communities?.[0] ?? player
   const context = response.headers.get('X-Treehole-Context')
   assert.ok(context)
   return { ...member, context, cookie: response.headers.get('set-cookie').split(';')[0] }
 }
+const memberPassword = creationCode()
 const register = (avatar, inviteCode) =>
   call('register', null, {
     avatar,
     inviteCode,
     username: 'renew-' + avatar,
-    password: creationCode(),
+    password: avatar === 2 ? memberPassword : creationCode(),
     ...(avatar === 0 && { communityName: '临时房间' }),
   })
 function connect(player) {
@@ -181,7 +182,20 @@ try {
   await waitFor(() => sockets.every((ws) => ws.frame?.players.length === 6), 'six seats')
   // Leave the table at rest for two store renewals. No party timer should
   // advance until a remaining player starts the match.
-  await call('logout', team[2], {})
+  if (process.argv.includes('--password')) {
+    // Rotate on a second device without closing the original game socket.
+    const username = 'renew-2'
+    const other = await call('login', null, { username, password: memberPassword })
+    const next = creationCode()
+    const updated = await call('password', other, { currentPassword: memberPassword, newPassword: next })
+    assert.ok(updated.cookie !== other.cookie && updated.context !== other.context)
+    assert.equal((await call('me', team[2])).user, null)
+    assert.equal((await call('me', other)).user, null)
+    assert.equal((await call('me', updated)).user.username, username)
+    const fresh = await call('login', null, { username, password: next })
+    assert.equal(fresh.alias, team[2].alias)
+    console.log('PASS password change in a second browser revokes previous sessions and preserves membership')
+  } else await call('logout', team[2], {})
   const remaining = sockets.filter((_, i) => i !== 2)
   const aliases = team
     .filter((_, i) => i !== 2)
@@ -206,7 +220,7 @@ try {
       assert.deepEqual(ws.frame.players.map((p) => p.alias).sort(), aliases)
       assert.equal(ws.frame.state.phase, 'ready')
     }
-    console.log('PASS 5/5 retain seats and see avatar', avatar, 'logged out seat closed 4005')
+    console.log('PASS 5/5 retain seats and see avatar', avatar, 'revoked seat closed 4005')
   }
   const counts = [...log.matchAll(/renew-count=(\d+)/g)].map((m) => +m[1])
   assert.deepEqual(counts, [6, 5])

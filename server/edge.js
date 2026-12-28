@@ -13,7 +13,13 @@ const routes = {
   DELETE: /^posts\/[1-9]\d{0,15}(?:\/comments\/[1-9]\d{0,15})?$/,
 }
 const guestPosts = new Set(['/api/invites/check', '/api/login', '/api/register'])
-const signedPosts = new Set(['/api/communities', '/api/communities/join', '/api/avatar', '/api/logout'])
+const signedPosts = new Set([
+  '/api/communities',
+  '/api/communities/join',
+  '/api/avatar',
+  '/api/password',
+  '/api/logout',
+])
 const headers = {
   'Cache-Control': 'private, no-store',
   'X-Content-Type-Options': 'nosniff',
@@ -95,6 +101,14 @@ export async function protect(request, env) {
   }
   // Reject obsolete create requests from old clients before opening the store.
   if (pathname === '/api/communities') return deny(403, CREATION_DISABLED)
+  if (pathname === '/api/password') {
+    if (!h.get('X-Treehole-Context')) return deny(403, '请刷新页面后再修改密码')
+    if (
+      !(await allow(env.ACCESS_RATE, 'password:' + address)) ||
+      !(await allow(env.BURST_RATE, 'password:all'))
+    )
+      return busy()
+  }
   if (!(await allow(env.NETWORK_RATE, 'client:' + address))) return busy()
   const key = await sessionKey(request)
   if (socket) {

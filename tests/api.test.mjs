@@ -387,6 +387,157 @@ test('credentials, preset avatars, sessions and logout survive the right boundar
   assert.equal((await a('/me')).user, null)
 })
 
+// The client helper records context per response. Keep the page's marker
+// through failed submissions just as an already open tab would.
+function passwordForm(member) {
+  const headers = { 'X-Treehole-Context': member.getContext() }
+  return (body, status = 200) => member('/password', body, status, 'POST', headers)
+}
+
+test('changing a password requires the current login, page marker and exact valid fields', async (t) => {
+  const env = setup(t)
+  const a = client(env)
+  const body = { currentPassword: creationCode(), newPassword: creationCode() }
+  await a('/password', body, 401)
+  const me = await a('/register', { ...owner, password: body.currentPassword })
+  const cookie = a.getCookie()
+  const change = passwordForm(a)
+  await a('/password', body, 403)
+  await a('/password', body, 401, 'POST', { 'X-Treehole-Context': creationCode().slice(0, 22) })
+  for (const fields of [
+    { username: guest.username },
+    { currentPassword: undefined },
+    { currentPassword: null },
+    { newPassword: undefined },
+    { newPassword: 12345678 },
+    { newPassword: '🦊'.repeat(7) },
+    { newPassword: '🦊'.repeat(129) },
+    { newPassword: creationCode() + '\ud800' },
+    { newPassword: body.currentPassword },
+  ])
+    await change({ ...body, ...fields }, 400)
+  const wrong = await change({ ...body, currentPassword: creationCode() }, 403)
+  assert.deepEqual(wrong, { error: '当前密码不正确' })
+  assert.ok(a.getCookie() === cookie)
+  assert.deepEqual(await a('/me'), me)
+  await change(body)
+})
+
+test('password changes renew one browser, revoke other sessions and keep profiles, posts and scores', async (t) => {
+  const env = setup(t)
+  const { a, b } = await twoMembers(env)
+  const other = client(env)
+  const login = { username: owner.username, password }
+  await other('/login', login)
+  const changeElsewhere = passwordForm(other)
+  await joinOtherCommunity(env, client(env), a, '黄昏')
+  await a(base + '/nickname', { nickname: '雨后' })
+  env.DB.prepare('INSERT INTO post_admins SELECT id FROM users WHERE username = ?').bind(owner.username).run()
+  const { post } = await a(posts, { category: '心事', content: '保留原帖' })
+  const before = await a('/me')
+  const marker = a.getContext()
+  const oldCookie = a.getCookie()
+  const credentials = () =>
+    env.DB.prepare('SELECT password_hash, salt FROM users WHERE username = ?').bind(owner.username).first()
+  const old = credentials()
+  await recordBest(env.DB, 1, before.communities[0].alias, 'party', 113)
+  const next = ' ' + creationCode().repeat(3).slice(0, 125) + '🦊 '
+  const change = { currentPassword: password, newPassword: next }
+  assert.deepEqual(await passwordForm(a)(change), { ok: true })
+  assert.ok(a.getCookie() !== oldCookie && a.getContext() && a.getContext() !== marker)
+  const current = { 'X-Treehole-Context': a.getContext() }
+  assert.deepEqual(await a('/me', undefined, 200, 'GET', current), before)
+  const updated = credentials()
+  assert.ok(
+    updated.salt !== old.salt && updated.password_hash !== old.password_hash && updated.password_hash !== next,
+  )
+  await a(posts, undefined, 401, 'GET', { 'X-Treehole-Context': marker })
+  await a(posts, undefined, 401, 'GET', { cookie: oldCookie })
+  await other(posts, undefined, 401)
+  await changeElsewhere(change, 401)
+  const seat = (account) =>
+    authorize(
+      new Request(origin + '/api' + base + '/play/party/1', {
+        headers: { cookie: account.getCookie(), origin },
+      }),
+      env.DB,
+    )
+  assert.equal(await seat(other), null)
+  assert.equal((await seat(a)).best, 113)
+  assert.equal((await b('/me')).user.username, guest.username)
+  const fresh = client(env)
+  await fresh('/login', login, 401)
+  await fresh('/login', { ...login, password: next.trim() }, 401)
+  assert.deepEqual(await fresh('/login', { ...login, password: next }), before)
+  assert.deepEqual((await fresh(posts)).posts[0], post)
+})
+
+test('password verification limits follow the account across sessions and expire after one minute', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
+  const env = setup(t)
+  const { a, b } = await twoMembers(env)
+  const other = client(env)
+  await other('/login', { username: owner.username, password })
+  await a('/me')
+  const changes = [passwordForm(a), passwordForm(other)]
+  const body = { currentPassword: password, newPassword: creationCode().slice(0, 8) }
+  for (let i = 0; i < 5; i++) await changes[i % 2]({ ...body, currentPassword: creationCode() }, 403)
+  await changes[1](body, 429)
+  await passwordForm(b)(body)
+  t.mock.timers.tick(60_001)
+  await changes[0](body)
+})
+
+test('only one concurrent password change wins and its session remains valid', async (t) => {
+  const env = setup(t)
+  const members = [client(env), client(env)]
+  await members[0]('/register', owner)
+  await members[1]('/login', { username: owner.username, password })
+  const next = [creationCode(), creationCode()]
+  const results = await Promise.all(
+    members.map((member, i) =>
+      passwordForm(member)({ currentPassword: password, newPassword: next[i] }, [200, 401, 403]),
+    ),
+  )
+  assert.equal(results.filter((result) => result.ok).length, 1)
+  const winner = results.findIndex((result) => result.ok)
+  await members[winner](posts)
+  await members[1 - winner](posts, undefined, 401)
+  await client(env)('/login', { username: owner.username, password: next[1 - winner] }, 401)
+  await client(env)('/login', { username: owner.username, password: next[winner] })
+})
+
+test('an in-flight login verified against the old password cannot issue a session after rotation', async (t) => {
+  const env = setup(t)
+  const a = client(env)
+  const other = client(env)
+  await a('/register', owner)
+  const started = Promise.withResolvers()
+  const resume = Promise.withResolvers()
+  const derive = crypto.subtle.deriveBits.bind(crypto.subtle)
+  t.mock.method(
+    crypto.subtle,
+    'deriveBits',
+    async (...args) => {
+      const result = await derive(...args)
+      started.resolve()
+      await resume.promise
+      return result
+    },
+    { times: 1 },
+  )
+  const attempt = other('/login', { username: owner.username, password }, 401)
+  await started.promise
+  try {
+    await passwordForm(a)({ currentPassword: password, newPassword: creationCode() })
+  } finally {
+    resume.resolve()
+  }
+  await attempt
+  assert.ok(!other.getCookie())
+  await a(posts)
+})
+
 test('members can share an invitation but cannot use it or an existing account to found a community', async (t) => {
   const env = setup(t)
   const { a, b } = await twoMembers(env)

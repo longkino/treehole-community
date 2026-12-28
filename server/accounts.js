@@ -294,6 +294,48 @@ async function withMembership(db, username, target, statements = []) {
   throw new HttpError(503, '暂时无法分配匿名编号，请稍后再试')
 }
 
+export async function changePassword(db, request, headers, userId, body) {
+  only(body, 'currentPassword', 'newPassword')
+  const { currentPassword, newPassword } = body
+  check(!passwordIssue(currentPassword), 400, '请输入有效的当前密码')
+  const issue = passwordIssue(newPassword)
+  if (issue) throw new HttpError(400, issue)
+  check(currentPassword !== newPassword, 400, '新密码不能与当前密码相同')
+  await throttle(db, 'password:' + userId, 5)
+
+  const account = db.prepare('SELECT salt, password_hash FROM users WHERE id = ?').bind(userId).first()
+  check(account, 401, '请先登录')
+  const actual = await passwordHash(currentPassword, account.salt)
+  check(sameHash(actual, account.password_hash), 403, '当前密码不正确')
+
+  // Derive outside the transaction. Recheck the session and verified password
+  // at commit so a concurrent logout or password change always wins the race.
+  const salt = randomToken(16)
+  const next = await passwordHash(newPassword, salt)
+  const token = randomToken()
+  const [key, previous, context] = await Promise.all([digest(token), sessionKey(request), contextFor(token)])
+  db.atomic(() => {
+    const now = Date.now()
+    const changed = db
+      .prepare(
+        `UPDATE users SET salt = ?, password_hash = ?
+       WHERE id = ? AND password_hash = ?
+         AND EXISTS (SELECT 1 FROM sessions WHERE token_hash = ? AND user_id = users.id AND expires_at > ?)
+       RETURNING id`,
+      )
+      .bind(salt, next, userId, account.password_hash, previous, now)
+      .first()
+    check(changed, 401, '登录已失效，请重新登录')
+    db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(userId).run()
+    db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)')
+      .bind(key, userId, now + SESSION_TTL)
+      .run()
+  })
+  headers.set('X-Treehole-Context', context)
+  setCookie(request, headers, token)
+  return { ok: true }
+}
+
 export async function authenticate(db, request, headers, body, registering, creationInvites) {
   const fields = registering ? ['avatar', 'communityName', 'inviteCode'] : []
   only(body, 'username', 'password', ...fields)
@@ -311,16 +353,17 @@ export async function authenticate(db, request, headers, body, registering, crea
 
   const batch = []
   let target
+  let verifiedHash
   if (invite) {
     const avatar = avatarNumber(body.avatar)
     check(!!invite.grant === Object.hasOwn(body, 'communityName'), 400, INVALID_CODE)
     target = invite.grant ? { ...newCommunity(body.communityName), grant: invite.grant } : invite
     const salt = randomToken(16)
-    const hash = await passwordHash(password, salt)
+    verifiedHash = await passwordHash(password, salt)
     batch.push(
       db
         .prepare('INSERT INTO users (username, avatar, salt, password_hash) VALUES (?, ?, ?, ?)')
-        .bind(username, avatar, salt, hash),
+        .bind(username, avatar, salt, verifiedHash),
     )
   } else {
     const account = await db
@@ -329,6 +372,7 @@ export async function authenticate(db, request, headers, body, registering, crea
       .first()
     const actual = await passwordHash(password, account?.salt || randomToken(16))
     check(account && sameHash(actual, account.password_hash), 401, '用户名或密码不正确')
+    verifiedHash = account.password_hash
   }
 
   const token = randomToken()
@@ -343,12 +387,16 @@ export async function authenticate(db, request, headers, body, registering, crea
       .prepare(
         `
       INSERT INTO sessions (token_hash, user_id, expires_at)
-      VALUES (?, (SELECT id FROM users WHERE username = ?), ?)
+      SELECT ?, id, ? FROM users WHERE username = ? AND password_hash = ?
+      RETURNING user_id
     `,
       )
-      .bind(await digest(token), username, now + SESSION_TTL),
+      .bind(await digest(token), now + SESSION_TTL, username, verifiedHash),
   )
-  await withMembership(db, username, target, batch)
+  // A login that validated the previous hash must not mint a new session
+  // after a password change. For login the session insert is the final statement.
+  const results = await withMembership(db, username, target, batch)
+  if (!registering) check(results.at(-1).results.length === 1, 401, '用户名或密码不正确')
   const user = await db
     .prepare(`SELECT u.id, u.username, u.avatar, ${adminField} FROM users u WHERE u.username = ?`)
     .bind(username)
