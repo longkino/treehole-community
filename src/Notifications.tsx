@@ -2,6 +2,7 @@ import { Button, RetryButton } from './controls'
 import { useCallback, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import { Bell, CheckCheck, Heart, MessageCircle, UserPlus } from 'lucide-react'
 import { AvatarArt } from './art'
+import { Initials, useConfluence } from './Appearance'
 import { AdminBadge, memberName } from './ui'
 import { EmojiIcon } from './EmojiPicker'
 import { emojiName } from './emoji.js'
@@ -70,6 +71,8 @@ export default function Notifications(props: Props) {
 }
 
 function InboxMenu({ community, onOpen, notify, paused, onHeads }: Props) {
+  const wiki = useConfluence()
+
   // If a network blocks WebSocket upgrades, piggyback on the normal badge
   // cadence. A change of transport never restarts that timer.
   const backup = useEffectEvent(() => onHeads)
@@ -395,7 +398,11 @@ function InboxMenu({ community, onOpen, notify, paused, onHeads }: Props) {
                   onClick={Tag === Button ? () => read(item) : undefined}
                 >
                   <span className="notification-avatar">
-                    <AvatarArt index={item.avatar} size={36} />
+                    {wiki ? (
+                      <Initials name={memberName(item.avatar, item.nickname)} index={item.avatar} size={36} />
+                    ) : (
+                      <AvatarArt index={item.avatar} size={36} />
+                    )}
                     <span className={'notification-kind ' + item.kind}>
                       <Icon size={11} strokeWidth={2.6} />
                     </span>

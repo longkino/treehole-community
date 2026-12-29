@@ -26,6 +26,8 @@ import { validCodeShape } from './invite.js'
 import { Workspace, Folder, Sprout, ScratchLayer } from './Workspace'
 import './workspace.css'
 import './surfaces.css'
+import { ThemeProvider, SpaceArt, useConfluence } from './Appearance'
+import './themes.css'
 
 const CommunityApp = lazy(() => import('./CommunityApp'))
 type Session = { profile: Profile; firstInvite?: boolean; offer?: string; entered?: number }
@@ -40,6 +42,7 @@ function Entry({
   notice: string
   retry: () => void
 }) {
+  const wiki = useConfluence()
   const [code, setCode] = useState('')
   const [panel, show] = useState<EntryPanel>()
   const [busy, setBusy] = useState(false)
@@ -100,7 +103,7 @@ function Entry({
       entry
       heading={
         <>
-          <strong>新对话</strong>
+          <strong className="entry-title">{wiki ? '空间访问' : '新对话'}</strong>
           <Menu name="更多选项" label={<Ellipsis size={18} />} className="more-start">
             <Button onClick={login}>
               <LogIn size={16} />
@@ -122,14 +125,14 @@ function Entry({
           <div className="rail-actions">
             <Button className="rail-link" onClick={start}>
               <SquarePen size={17} />
-              新对话
+              {wiki ? '输入邀请码' : '新对话'}
             </Button>
             <Button className="rail-link" onClick={login}>
               <LogIn size={17} />
               登录账号
             </Button>
           </div>
-          <div className="rail-caption">项目</div>
+          <div className="rail-caption">{wiki ? '空间' : '项目'}</div>
           <Folder name="treehole">
             <Button className="rail-link active" onClick={start}>
               <span>加入社区</span>
@@ -152,29 +155,32 @@ function Entry({
     >
       <main className={short ? 'entry entry-short' : 'entry'}>
         <section className="start-center entry-content">
-          <Sprout />
-          <h1>今天想聊点什么？</h1>
-          <Menu
-            name="选择进入方式"
-            className="project-picker"
-            label={
-              <>
-                <FolderClosed size={16} /> 树洞
-              </>
-            }
-            arrow
-          >
-            <Button onClick={start}>
-              <KeyRound size={16} />
-              使用邀请码
-            </Button>
-            <Button onClick={login}>
-              <LogIn size={16} />
-              登录已有账号
-            </Button>
-          </Menu>
+          {wiki ? <SpaceArt /> : <Sprout />}
+          <h1>{wiki ? '加入树洞空间' : '今天想聊点什么？'}</h1>
+          {!wiki && (
+            <Menu
+              name="选择进入方式"
+              className="project-picker"
+              label={
+                <>
+                  <FolderClosed size={16} /> 树洞
+                </>
+              }
+              arrow
+            >
+              <Button onClick={start}>
+                <KeyRound size={16} />
+                使用邀请码
+              </Button>
+              <Button onClick={login}>
+                <LogIn size={16} />
+                登录已有账号
+              </Button>
+            </Menu>
+          )}
           <Form className="prompt" onSubmit={verify}>
             <Label className="entry-code">
+              {wiki && <span className="wiki-field-label">社区邀请码</span>}
               <InviteField
                 ref={input}
                 aria-label="邀请码"
@@ -408,7 +414,9 @@ function App() {
   )
 }
 createRoot(document.getElementById('root')!).render(
-  <ScratchLayer>
-    <App />
-  </ScratchLayer>,
+  <ThemeProvider>
+    <ScratchLayer>
+      <App />
+    </ScratchLayer>
+  </ThemeProvider>,
 )

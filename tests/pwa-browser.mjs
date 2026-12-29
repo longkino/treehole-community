@@ -112,6 +112,11 @@ try {
   }
   const home = await open('Mozilla/5.0 (iPad)', true)
   assert.equal(await install(home).count(), 0)
+  await home.getByRole('button', { name: '切换主题' }).tap()
+  await home.getByRole('button', { name: 'Confluence', exact: true }).tap()
+  await home.reload()
+  await home.locator('html[data-theme=confluence] .entry').waitFor()
+  assert.equal(await install(home).count(), 0)
   await home.context().close()
   console.log('PASS phone instructions at 320px and simulated iOS home-screen mode')
 

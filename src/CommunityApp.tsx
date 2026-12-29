@@ -2,6 +2,10 @@ import { Button, TextField, Form, RetryButton, useRetrySeconds } from './control
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowDownWideNarrow,
+  BookOpen,
+  FileText,
+  Lock,
+  Share2,
   Bookmark,
   Check,
   ChevronDown,
@@ -11,7 +15,7 @@ import {
   Clock3,
   Feather,
   Flame,
-  Gamepad2,
+  Blocks,
   House,
   KeyRound,
   IdCard,
@@ -50,6 +54,7 @@ import { AdminBadge, Menu, Modal } from './ui'
 import { Account, Invite } from './Account'
 import { Nickname } from './Nickname'
 import { Workspace, Folder } from './Workspace'
+import { Initials, useConfluence, useWorkspaceTab } from './Appearance'
 import { Password } from './Password'
 import { Toast } from './Toast'
 import { Detail, PostCard, Write, type DraftState, type Reactions } from './Posts'
@@ -94,7 +99,7 @@ function clearRoomLink() {
 
 const tabs = [
   ['home', '树洞广场', House],
-  ['games', '摸鱼游戏', Gamepad2],
+  ['games', '摸鱼游戏', Blocks],
   ['saved', '我的收藏', Bookmark],
 ] as const
 type VisibleFeed = Feed & { hotOverlap?: number }
@@ -161,6 +166,8 @@ type Props = {
   onSessionRenewed: () => void
 }
 export default function CommunityApp({ initial, entered, firstInvite, onLogout, onSessionRenewed }: Props) {
+  const wiki = useConfluence()
+  useWorkspaceTab(wiki)
   const [profile, setProfile] = useState(initial)
   const [link, setLink] = useState(() => (firstInvite ? null : roomLink(initial)))
   const [draft, setDraft] = useState<DraftState>('empty')
@@ -620,21 +627,27 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
         : view === 'mine'
           ? '你还没写过树洞'
           : '这里还很安静，写下第一条树洞吧'
-  const pageTitle =
-    view === 'home' ? '树洞广场' : view === 'saved' ? '我的收藏' : view === 'games' ? '摸鱼游戏' : '我的树洞'
+  const labels = wiki
+    ? { home: '空间动态', games: '应用', saved: '已加星标', mine: '我的页面' }
+    : { home: '所有会话', games: '插件', saved: '已收藏', mine: '我的会话' }
+  const pageTitle = labels[view]
   return (
     <Workspace
       searching={searchOpen}
       heading={
         <>
-          <strong className="bar-title">{pageTitle}</strong>
-          <span className="crumb-slash">/</span>
+          {!wiki && (
+            <>
+              <strong className="bar-title">{pageTitle}</strong>
+              <span className="crumb-slash">/</span>
+            </>
+          )}
           <Menu
             name="切换社区"
             description={'当前社区为' + membershipName(community)}
             label={
               <>
-                <FolderClosed size={16} />
+                {wiki ? <BookOpen size={16} /> : <FolderClosed size={16} />}
                 <span className="truncate">{membershipName(community)}</span>
               </>
             }
@@ -665,7 +678,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
           </Menu>
         </>
       }
-      tools={
+      finder={
         <>
           <Button
             className="search-mobile icon-button"
@@ -694,7 +707,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
               aria-controls={view !== 'games' ? 'post-list' : undefined}
               aria-keyshortcuts="/"
               enterKeyHint="search"
-              placeholder="搜索树洞"
+              placeholder={wiki ? '搜索' : '搜索会话'}
               ref={find}
               value={query}
               maxLength={100}
@@ -721,6 +734,16 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
               <kbd>/</kbd>
             )}
           </Form>
+          {wiki && view !== 'games' && (
+            <Button className="button primary wiki-create" aria-label="写树洞" onClick={write}>
+              <Plus size={17} />
+              创建
+            </Button>
+          )}
+        </>
+      }
+      tools={
+        <>
           <Notifications
             key={community.id}
             community={community}
@@ -734,7 +757,13 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
             align="right"
             name="个人菜单"
             description={'本社区匿名编号 #' + community.alias}
-            label={<AvatarArt index={user.avatar} size={38} />}
+            label={
+              wiki ? (
+                <Initials name={community.nickname} index={user.avatar} size={30} />
+              ) : (
+                <AvatarArt index={user.avatar} size={38} />
+              )
+            }
             arrow
           >
             <small>
@@ -772,16 +801,22 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
       nav={
         <nav>
           {tabs.map(([id, title, Icon]) => (
-            <Button key={id} className={view === id ? 'active' : ''} onClick={() => navigate(id)}>
+            <Button
+              key={id}
+              aria-label={title}
+              data-hint={id === 'games' ? title : undefined}
+              className={view === id ? 'active' : ''}
+              onClick={() => navigate(id)}
+            >
               <Icon size={19} />
-              {title}
+              {labels[id]}
             </Button>
           ))}
         </nav>
       }
       rail={
         <>
-          <div className="rail-caption">项目</div>
+          <div className="rail-caption">{wiki ? '空间' : '项目'}</div>
           {profile.communities.map((c) =>
             c.id === community.id ? (
               <Folder key={c.id} name={membershipName(c)}>
@@ -790,12 +825,17 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
                   className={'rail-link' + (view === 'mine' ? ' active' : '')}
                   onClick={() => navigate('mine')}
                 >
-                  我的树洞
+                  {labels.mine}
                 </Button>
                 <div className="game-list">
-                  <Button className="rail-link row-party" data-open-game="" onClick={() => play('party')}>
+                  <Button
+                    className="rail-link row-party"
+                    aria-label="飞行派对"
+                    data-open-game=""
+                    onClick={() => play('party')}
+                  >
                     <Plane size={15} />
-                    飞行派对
+                    Flight
                   </Button>
                 </div>
               </Folder>
@@ -812,7 +852,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
           </Button>
           {view !== 'games' && feed.posts.length > 0 && (
             <>
-              <div className="rail-caption">对话</div>
+              <div className="rail-caption">{wiki ? '页面' : '会话'}</div>
               {feed.posts.slice(0, 12).map((p) => (
                 <Button
                   key={p.id}
@@ -820,6 +860,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
                   aria-label={'打开帖子 ' + p.content.slice(0, 36)}
                   onClick={() => actions.open(p)}
                 >
+                  {wiki && <FileText size={16} />}
                   <span className="truncate">{[...p.content.slice(0, 124)].slice(0, 60).join('')}</span>
                   <time>{relative(p.createdAt)}</time>
                 </Button>
@@ -832,14 +873,15 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
         <div className="community-info">
           <Button className="rail-link" onClick={() => setPanel('rules')}>
             <ShieldCheck size={17} />
-            树洞公约
+            工作区规则
           </Button>
           <Button className="rail-link" onClick={() => setPanel('invite')}>
             <UserPlus size={17} />
             邀请朋友
           </Button>
           <div className="hint">
-            {community.memberCount} 位成员 {view !== 'games' && ' · ' + feed.total + ' 条树洞'}
+            {community.memberCount} 位成员{' '}
+            {view !== 'games' && ' · ' + feed.total + (wiki ? ' 个页面' : ' 个会话')}
           </div>
         </div>
       }
@@ -849,7 +891,26 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
           <GameList play={play} rooms={rooms} scores={scores} recent={recent} />
         ) : (
           <>
-            {keyword && <h1 className="query-title">搜索结果</h1>}
+            {wiki ? (
+              <div className="wiki-heading">
+                <div className="wiki-crumbs">
+                  <span>空间</span>
+                  <span>/</span>
+                  <bdi className="truncate">{membershipName(community)}</bdi>
+                  <Lock size={13} aria-label="仅成员可见" />
+                </div>
+                <div className="wiki-heading-row">
+                  <h1>{keyword ? '搜索结果' : pageTitle}</h1>
+                  <Button className="button soft wiki-share" onClick={() => setPanel('invite')}>
+                    <Share2 size={15} />
+                    分享空间
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              keyword && <h1 className="query-title">搜索结果</h1>
+            )}
+            {!wiki && !keyword && <h1 className="sessions-title">{view === 'home' ? '会话' : pageTitle}</h1>}
             <div className="columns">
               <section className="feed">
                 <div className="filters">
@@ -963,22 +1024,24 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
                 </div>
               </section>
             </div>
-            <div className="write-dock">
-              <Button className="write-prompt prompt" aria-label="写树洞" onClick={write}>
-                <span className="write-placeholder">写下想说的话…</span>
-                <span className="prompt-tools">
-                  <PenLine size={17} />
-                  <span className="write-label">写树洞</span>
-                  <span className="write-identity">
-                    <ShieldCheck size={15} />
-                    匿名发布
+            {!wiki && (
+              <div className="write-dock">
+                <Button className="write-prompt prompt" aria-label="写树洞" onClick={write}>
+                  <span className="write-placeholder">开始新对话…</span>
+                  <span className="prompt-tools">
+                    <PenLine size={17} />
+                    <span className="write-label">新对话</span>
+                    <span className="write-identity">
+                      <ShieldCheck size={15} />
+                      仅成员可见
+                    </span>
+                    <span className="send">
+                      <ArrowUp size={19} />
+                    </span>
                   </span>
-                  <span className="send">
-                    <ArrowUp size={19} />
-                  </span>
-                </span>
-              </Button>
-            </div>
+                </Button>
+              </div>
+            )}
           </>
         )}
       </main>
@@ -1044,6 +1107,13 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
           key={selected.id}
           {...actions}
           post={selected}
+          create={() => {
+            close()
+            write()
+          }}
+          pages={view === 'saved' ? feed.posts.filter((p) => p.saved) : feed.posts}
+          space={membershipName(community)}
+          avatar={user.avatar}
           onDraft={setDraft}
           threadEvents={threadEvents}
           initialThread={selected.initialThread}

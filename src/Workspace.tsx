@@ -24,6 +24,8 @@ import {
 import { Button, TextArea } from './controls'
 import { Modal } from './ui'
 import { InstallButton } from './Install'
+import { ThemeMenu } from './Theme'
+import { ThemeMark, useConfluence } from './Appearance'
 
 const narrow = matchMedia('(max-width: 840px)')
 function subscribe(callback: () => void) {
@@ -62,6 +64,7 @@ export function Folder({ name, children }: { name: string; children: ReactNode }
 }
 
 function Scratch({ close }: { close: () => void }) {
+  const wiki = useConfluence()
   const [notes, setNotes] = useState<string[]>([])
   const [draft, edit] = useState('')
   const field = useRef<HTMLTextAreaElement>(null)
@@ -73,12 +76,9 @@ function Scratch({ close }: { close: () => void }) {
   }
   const [{ focus, y }] = useState(() => ({ focus: document.activeElement, y: window.scrollY }))
   useLayoutEffect(() => {
-    const title = document.title
-    document.title = '新对话 · 本地便签'
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
     field.current?.focus({ preventScroll: true })
     return () => {
-      document.title = title
       requestAnimationFrame(() => {
         if (document.querySelector('.scratch')) return
         if (focus instanceof HTMLElement && focus.isConnected) {
@@ -99,7 +99,7 @@ function Scratch({ close }: { close: () => void }) {
       </div>
       <div className="scratch-body">
         <section className="start-center">
-          <h1>今天想做点什么？</h1>
+          <h1>{wiki ? '工作笔记' : '今天想做点什么？'}</h1>
           <div className="scratch-project">
             <FolderClosed size={16} /> workspace
           </div>
@@ -192,13 +192,15 @@ type Props = {
   nav?: ReactNode
   heading: ReactNode
   tools?: ReactNode
+  finder?: ReactNode
   children: ReactNode
   searching?: boolean
   entry?: boolean
   extra?: ReactNode
 }
 
-export function Workspace({ rail, nav, heading, tools, children, searching, entry, extra }: Props) {
+export function Workspace({ rail, nav, heading, tools, finder, children, searching, entry, extra }: Props) {
+  const wiki = useConfluence()
   const mobile = useSyncExternalStore(subscribe, compact)
   const [folded, fold] = useState(false)
   const [drawer, setDrawer] = useState(false)
@@ -245,20 +247,29 @@ export function Workspace({ rail, nav, heading, tools, children, searching, entr
     <div className={'workspace' + (visible ? ' expanded' : '') + (entry ? ' welcome' : '')}>
       {visible && (
         <aside className="rail">
-          <div className="desk-bar rail-head">
-            <span className="rail-brand">
-              <img src="/app-icon.svg" width="19" height="19" alt="" />
-              树洞
-            </span>
-            {sideToggle}
-          </div>
+          {!wiki && (
+            <div className="desk-bar rail-head">
+              <span className="rail-brand">
+                <ThemeMark wiki={false} size={23} />
+                Codex
+              </span>
+              {sideToggle}
+            </div>
+          )}
           {side}
         </aside>
       )}
       <header className="topbar">
         <div className={'desk-bar top-inner ' + (searching ? 'searching' : '')}>
-          {!visible && sideToggle}
+          {(!visible || wiki) && sideToggle}
+          {(wiki || !visible) && (
+            <div className={wiki ? 'wiki-brand' : 'compact-brand'}>
+              <ThemeMark wiki={wiki} size={wiki ? 26 : 23} />
+              {wiki && <span>Confluence</span>}
+            </div>
+          )}
           {heading}
+          {wiki && finder}
           <div className="right-tools">
             <InstallButton className="tool install-tool" />
             <Button
@@ -270,6 +281,8 @@ export function Workspace({ rail, nav, heading, tools, children, searching, entr
             >
               <SquareTerminal size={18} />
             </Button>
+            <ThemeMenu />
+            {!wiki && finder}
             {tools}
           </div>
         </div>

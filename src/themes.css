@@ -1,0 +1,1084 @@
+/* Shared controls and feed layout */
+.theme-mark,
+.initials {
+  flex: none;
+  display: block;
+}
+.compact-brand,
+.mobile-mark,
+.initials,
+.theme-picker .tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.initials {
+  color: white;
+  line-height: 1;
+  font-weight: 600;
+  border-radius: 50%;
+}
+.theme-picker .menu-toggle {
+  padding: 0;
+}
+.theme-picker .popover {
+  width: 210px;
+  max-width: calc(100vw - 20px);
+  padding: 6px;
+}
+.theme-picker .popover button {
+  gap: 12px;
+  min-height: 44px;
+  padding-inline: 10px;
+}
+.theme-picker .popover button[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--accent-ink);
+}
+.theme-picker .popover button svg {
+  margin-left: auto;
+}
+.sessions-title {
+  font-size: 23px;
+  font-weight: 570;
+  letter-spacing: -0.025em;
+  margin: 0 0 13px 2px;
+}
+.posts .post.card {
+  position: relative;
+  padding: 18px 2px 14px 36px;
+}
+.posts .post > .open-session {
+  position: absolute;
+  top: 16px;
+  left: -3px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+.open-session:hover {
+  background: var(--tint);
+}
+.posts .post > .content,
+.posts .post > .post-actions,
+.posts .post > .text-action {
+  margin-left: 0;
+}
+.posts .post > .content {
+  margin-block: 7px 3px;
+}
+.posts .post-actions {
+  margin-top: 5px;
+}
+.posts .post .post-head {
+  align-items: center;
+}
+.writer > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1px 10px;
+}
+.writer .stamp {
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.writer .writer-name {
+  gap: 6px;
+}
+.post .post-actions > button {
+  min-height: 34px;
+}
+.post .post-actions svg {
+  width: 16px;
+  height: 16px;
+}
+.post .post-actions .emoji-picker svg {
+  width: 18px;
+  height: 18px;
+}
+@media (max-width: 610px) {
+  .top-inner .theme-picker {
+    position: static;
+  }
+  .top-inner .theme-picker .popover.right {
+    right: 10px;
+    top: 100%;
+  }
+  .sessions-title {
+    display: none;
+  }
+  .posts .post.card {
+    padding: 13px 0 10px;
+  }
+  .posts .post > .open-session {
+    display: none;
+  }
+  .writer .writer-name {
+    font-size: 13px;
+  }
+}
+@media (max-width: 440px) {
+  .top-inner .install-tool span {
+    display: none;
+  }
+  .top-inner .install-tool {
+    padding: 0 5px;
+  }
+  .top-inner > .communities {
+    flex: 1;
+  }
+}
+@media (max-width: 360px) {
+  .workspace:not(.welcome) .compact-brand,
+  :root[data-theme] .workspace:not(.welcome) .wiki-brand {
+    display: none;
+  }
+}
+
+/* The thread owns the viewport. Keep the same focus trap, viewport resize
+   handling and scroll container for both readers and for notification links. */
+.modal-overlay:has(> .thread-view) {
+  background: #fff;
+  backdrop-filter: none;
+}
+.modal.thread-view[data-open] {
+  --reading: 756px;
+  --inset: max(26px, (100% - var(--reading))/2);
+  --edge: max(18px, env(safe-area-inset-left), env(safe-area-inset-right));
+  display: grid;
+  grid-template-columns: clamp(234px, 19.8vw, 292px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  max-width: 100%;
+  border-radius: 0;
+  padding-top: env(safe-area-inset-top);
+  animation: none;
+  box-shadow: none;
+}
+.thread-view .modal-box {
+  max-height: none;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 0 max(env(safe-area-inset-bottom), 18px);
+  overflow: auto;
+}
+.thread-nav {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: #f7f7f8;
+  border-right: 1px solid #00000009;
+  padding-left: env(safe-area-inset-left);
+  font-size: 14px;
+}
+.thread-nav .rail-caption {
+  margin: 18px 20px 7px;
+}
+.thread-brand,
+.thread-space,
+.thread-title,
+.thread-path {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.thread-brand {
+  padding: 0 20px;
+  height: 55px;
+  font-weight: 550;
+}
+.thread-space {
+  padding: 8px 20px;
+  font-weight: 510;
+}
+.thread-view .modal-heading {
+  margin: 0;
+  padding: 0 var(--edge);
+  min-height: 55px;
+  gap: 9px;
+  flex: none;
+}
+.thread-view .modal-heading .icon-button {
+  margin: 0;
+  flex: none;
+}
+.thread-view .modal-heading .theme-picker {
+  margin-left: auto;
+}
+.thread-view .theme-picker .menu-toggle {
+  height: 36px;
+}
+.thread-actions {
+  margin: 4px 10px;
+}
+.thread-actions .page-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  color: var(--muted);
+  font-weight: 450;
+}
+.thread-actions .page-search:focus-within {
+  background: white;
+  outline: 2px solid var(--primary);
+}
+.thread-actions input {
+  font: inherit;
+  min-width: 0;
+  flex: 1;
+  outline: none;
+  border: 0;
+  background: transparent;
+  line-height: 1.55;
+  padding: 0;
+}
+.thread-nav .rail-scroll .hint {
+  padding: 8px 10px;
+}
+.thread-view .reply-to {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 540;
+  padding: 6px 9px 6px 0;
+}
+.thread-view .reply-to:hover {
+  color: var(--accent-ink);
+  text-decoration: underline;
+}
+.thread-view .thread-title {
+  flex: 1;
+  min-width: 0;
+}
+.thread-view .modal-heading .thread-title h2 {
+  font-weight: 550;
+  font-size: 14px;
+}
+.thread-path {
+  color: var(--muted);
+  flex: none;
+  max-width: 35%;
+}
+.thread-path svg,
+.thread-title > svg {
+  flex: none;
+}
+.mobile-mark {
+  display: none;
+}
+.thread-view .modal-box > :is(.hint, .error, .confirm, .reply-length) {
+  margin: 5px var(--inset);
+  flex: none;
+}
+.thread-view .conversation {
+  flex: 1;
+  overflow: auto;
+  margin: 0;
+  padding: 32px var(--inset) 22px;
+  min-height: 66px;
+  scroll-padding: 12px;
+}
+.thread-view .conversation .full {
+  margin: 0;
+}
+.thread-view .conversation h3 {
+  margin: 24px 0 18px;
+}
+.thread-view .reply {
+  position: relative;
+}
+.thread-view .reply-tools {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 4px;
+}
+.thread-view .reply-tools .emoji-picker {
+  margin: 0;
+}
+.thread-view .reply-tools :is(.menu-toggle, .icon-button) {
+  height: 30px;
+  width: 30px;
+  color: var(--muted);
+  border-radius: 6px;
+}
+.thread-view .reply-tools .icon-button:hover {
+  background: var(--tint);
+}
+.thread-view .reply-tools .menu-toggle svg {
+  height: 17px;
+  width: 17px;
+}
+.thread-view .reply .content {
+  margin: 3px 0 0;
+}
+.thread-view .reply .emoji-chips {
+  margin-left: 0;
+}
+.thread-view .comment-form {
+  flex: none;
+  margin: 10px var(--inset) 0;
+}
+.thread-view .comment-form textarea {
+  resize: none;
+  min-width: 0;
+  background: white;
+  flex: 1;
+  font-size: 15px;
+}
+.thread-view .comment-form button {
+  flex: none;
+}
+.thread-view .conversation .content {
+  font-size: 15.5px;
+  line-height: 1.75;
+}
+.thread-view .conversation .reply-target {
+  border-radius: 10px;
+  background: #eff6ff;
+  box-shadow: 0 0 0 7px #eff6ff;
+}
+@media (max-width: 840px) {
+  .modal.thread-view[data-open] {
+    grid-template-columns: minmax(0, 1fr);
+    --inset: var(--edge);
+  }
+  .thread-nav {
+    display: none;
+  }
+  .thread-view .mobile-mark {
+    display: flex;
+  }
+  .thread-view .modal-heading {
+    gap: 5px;
+    padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
+  }
+  .thread-view .conversation {
+    padding-block: 15px;
+  }
+  .thread-view .comment-form textarea {
+    font-size: 16px;
+  }
+  .thread-view .reply-tools :is(.menu-toggle, .icon-button) {
+    width: 38px;
+    height: 38px;
+  }
+  .thread-view .thread-path {
+    display: none;
+  }
+  .thread-view .theme-picker .tool,
+  .thread-view .back-to-list {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+/* Session browser and two-sided conversation */
+:root[data-theme='codex'] {
+  .posts .post.card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 3px 10px;
+    padding-block: 16px;
+  }
+  .posts .post .open-session {
+    top: 14px;
+  }
+  .posts .post .content {
+    grid-row: 1;
+    grid-column: 1;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 520;
+    line-height: 1.68;
+    -webkit-line-clamp: 2;
+    color: #191919;
+  }
+  .posts .post .post-head {
+    grid-row: 2;
+    grid-column: 1;
+    min-width: 0;
+  }
+  .posts .post .post-actions {
+    grid-column: 2;
+    grid-row: 1/3;
+    gap: 13px;
+    margin: 0;
+  }
+  .posts .post .post-actions > button {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .posts .post .post-actions > button:last-child {
+    min-width: 24px;
+    justify-content: center;
+  }
+  .posts .post .emoji-chips,
+  .posts .post .text-action {
+    grid-column: 1/-1;
+    justify-self: start;
+  }
+  .posts .post .writer-name,
+  .thread-view .writer-name {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 480;
+    line-height: 1.55;
+  }
+  .post .tag {
+    font-weight: 450;
+    border-radius: 5px;
+    line-height: 18px;
+  }
+  .thread-view .full,
+  .thread-view .reply[data-mine='true'] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .thread-view .full > .post-head {
+    justify-content: flex-end;
+    gap: 13px;
+    align-items: center;
+  }
+  .thread-view .full > .post-actions {
+    gap: 16px;
+    margin-top: 3px;
+  }
+  .thread-view .full > .post-actions > button:last-child {
+    margin: 0;
+  }
+  .thread-view .full > .content,
+  .thread-view .reply[data-mine='true'] > .content {
+    max-width: 84%;
+    width: fit-content;
+    border-radius: 20px;
+    background: #f3f3f3;
+    color: #171717;
+    padding: 11px 17px;
+    margin: 5px 0 0;
+  }
+  .thread-view .reply[data-mine='true'] .emoji-chips {
+    justify-content: flex-end;
+  }
+  .thread-view .reply[data-mine='true'] .writer > div,
+  .thread-view .full .writer > div {
+    justify-content: flex-end;
+  }
+  .thread-view .reply + .reply {
+    margin-top: 22px;
+  }
+  .thread-view .conversation h3 {
+    font-size: 12px;
+    font-weight: 450;
+    line-height: 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--muted);
+    border: 0;
+    padding: 0;
+    margin: 16px 0 26px;
+  }
+  .thread-view .conversation h3::before,
+  .thread-view .conversation h3::after {
+    content: '';
+    height: 1px;
+    flex: 1;
+    background: var(--line);
+  }
+  .thread-view .comment-form {
+    padding: 13px 12px 11px 17px;
+    border: 1px solid #d8d8d8;
+    border-radius: 23px;
+    box-shadow: 0 2px 9px #0000000b;
+    align-items: flex-end;
+  }
+  .thread-view .comment-form:focus-within {
+    border-color: #aaa;
+  }
+  .thread-view .comment-form textarea {
+    border: 0;
+    box-shadow: none;
+    padding: 1px 1px 5px;
+    line-height: 1.55;
+  }
+  .thread-view .comment-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+  .thread-view .comment-form textarea {
+    width: 100%;
+    grid-column: 1/-1;
+  }
+  .thread-view .compose-context {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    min-width: 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .compose-context svg {
+    flex: none;
+  }
+  .key-tip {
+    margin-left: auto;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  @media (max-width: 610px) {
+    .key-tip {
+      display: none;
+    }
+  }
+  .thread-view .comment-form button:not(:has(svg)) {
+    max-width: 7em;
+    padding-inline: 4px;
+  }
+  .thread-view .comment-form .primary:has(svg) {
+    min-height: 34px;
+    height: 34px;
+    width: 34px;
+    min-width: 34px;
+    padding: 0;
+    border-radius: 50%;
+  }
+  @media (max-width: 660px) {
+    .posts .post.card {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+    }
+    .posts .post .content {
+      order: -1;
+    }
+    .posts .post .post-actions {
+      gap: 22px;
+    }
+    .posts .post .text-action {
+      align-self: flex-start;
+    }
+    .thread-view .full > .content,
+    .thread-view .reply[data-mine='true'] > .content {
+      max-width: 92%;
+      padding: 9px 14px;
+    }
+  }
+}
+
+/* Spaces, pages and their comments */
+:root[data-theme='confluence'] {
+  --ink: #172b4d;
+  --muted: #526581;
+  --primary: #0c66e4;
+  --accent: #0c66e4;
+  --accent-ink: #0055cc;
+  --line: #dcdfe4;
+  --tint: #e9f2ff;
+  .workspace {
+    --measure: 878px;
+    --bar: 56px;
+  }
+  .workspace.expanded {
+    --rail: clamp(226px, 19vw, 274px);
+  }
+  .workspace .topbar {
+    margin-left: calc(0px - var(--rail));
+    box-shadow: 0 1px 0 var(--line);
+  }
+  .top-inner {
+    gap: 12px;
+  }
+  .wiki-brand,
+  .thread-brand {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 640;
+    letter-spacing: -0.035em;
+    font-size: 20px;
+  }
+  .wiki-brand {
+    margin-right: 8px;
+  }
+  .entry-title {
+    color: var(--muted);
+  }
+  .top-inner > .search {
+    margin-left: auto;
+    border: 1px solid #8590a2;
+    width: min(39vw, 590px);
+    border-radius: 5px;
+    height: 34px;
+  }
+  .top-inner > .search:focus-within,
+  .entry-code input:focus,
+  .modal:not(.game-dialog)
+    :is(.stack input, .editor, .comment-form textarea, .emoji-compose input):focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px var(--primary);
+  }
+  .search input {
+    font-size: 14px;
+  }
+  .tool,
+  .communities .menu-toggle,
+  .rail-link,
+  .rail-content nav button,
+  .folder,
+  .tag,
+  .popover:not(.emoji-picker .popover) button,
+  .button,
+  .modal :is(.stack input, .editor, .comment-form textarea, .category-pick button) {
+    border-radius: 4px;
+  }
+  .tool,
+  .topbar .communities .menu-toggle,
+  .folder,
+  .rail-link,
+  .rail-content nav button,
+  .topbar nav button,
+  .popover,
+  .more .menu-toggle {
+    color: #344563;
+  }
+  .popover,
+  .modal:not(.game-dialog, .thread-view, .rail-dialog) {
+    border-radius: 7px;
+    box-shadow:
+      0 8px 22px #091e4226,
+      0 0 1px #091e4260;
+  }
+  .popover button:enabled:hover,
+  .tool:hover,
+  .communities .menu-toggle:hover,
+  .rail-link:hover,
+  .folder:hover,
+  .rail-content nav button:hover {
+    background: #091e420f;
+  }
+  .button.primary,
+  .prompt-tools .send,
+  .modal .category-pick [aria-pressed='true'] {
+    background: var(--primary);
+    color: white;
+  }
+  .button.primary:hover:enabled,
+  .prompt-tools .send:hover:enabled {
+    background: #0055cc;
+  }
+  .button.primary:disabled {
+    background: #e9edf2;
+    color: #626f86;
+  }
+  .button.soft {
+    background: #f1f2f4;
+    color: #172b4d;
+  }
+  .button.soft:hover {
+    background: #dcdfe4;
+  }
+  .button.wiki-create,
+  .button.wiki-share {
+    gap: 6px;
+    padding-inline: 12px;
+    height: 34px;
+    min-height: 34px;
+    flex: none;
+    font-weight: 540;
+    font-size: 14px;
+  }
+  .rail {
+    top: calc(var(--bar) + env(safe-area-inset-top));
+    padding-top: 14px;
+  }
+  .rail,
+  .rail-dialog,
+  .thread-nav {
+    background: #f8f9fb;
+    border-right: 1px solid var(--line);
+  }
+  .rail-link.active,
+  .rail-content nav button.active {
+    color: #0052cc;
+    background: #e1edff;
+    box-shadow: inset 3px 0 var(--primary);
+    font-weight: 570;
+  }
+  .rail-link.active time {
+    color: #0052cc;
+  }
+  .rail-caption {
+    font-weight: 610;
+    margin-top: 16px;
+    padding-top: 15px;
+    border-top: 1px solid var(--line);
+  }
+  .thread-link svg {
+    flex: none;
+    color: #626f86;
+  }
+  .topbar nav .active {
+    color: var(--accent-ink);
+    background: white;
+    box-shadow: inset 0 -2px var(--primary);
+    border-radius: 0;
+  }
+  .page {
+    margin-top: 30px;
+    padding-bottom: calc(85px + env(safe-area-inset-bottom));
+  }
+  .wiki-heading {
+    margin-bottom: 12px;
+  }
+  .wiki-crumbs,
+  .wiki-heading-row {
+    display: flex;
+    gap: 11px;
+    align-items: center;
+  }
+  .wiki-crumbs {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 13px;
+  }
+  .wiki-crumbs svg {
+    flex: none;
+  }
+  .wiki-heading-row {
+    justify-content: space-between;
+  }
+  .wiki-heading-row h1 {
+    font-weight: 640;
+    letter-spacing: -0.025em;
+    font-size: 27px;
+  }
+  .filters {
+    border-bottom: 2px solid var(--line);
+    padding: 0;
+  }
+  .filters .pills button {
+    border-radius: 0;
+    min-height: 43px;
+    font-weight: 550;
+    color: #44546f;
+    background: white;
+  }
+  .filters .pills button:hover {
+    background: #f7f8f9;
+  }
+  .filters .pills button[aria-pressed='true'] {
+    color: var(--accent-ink);
+    box-shadow: 0 2px var(--primary);
+  }
+  .posts .post.card {
+    padding-left: 46px;
+    padding-block: 19px 15px;
+    border-color: var(--line);
+  }
+  .posts .post > .open-session {
+    top: 20px;
+    left: 0;
+    color: var(--primary);
+    background: #e9f2ff;
+    border-radius: 5px;
+  }
+  .posts .post > .open-session:hover {
+    background: #cce0ff;
+  }
+  .posts .post > .content {
+    color: var(--ink);
+    font-weight: 540;
+    margin: 0 0 6px;
+    line-height: 1.65;
+  }
+  .posts .post > .content:hover {
+    color: var(--accent-ink);
+  }
+  .posts .post {
+    display: flex;
+    flex-direction: column;
+  }
+  .posts .post > .content {
+    order: -1;
+  }
+  .posts .post > .text-action {
+    align-self: flex-start;
+  }
+  .posts .writer .initials {
+    width: 23px !important;
+    height: 23px !important;
+    font-size: 11px !important;
+  }
+  .posts .writer {
+    gap: 7px;
+  }
+  .posts .writer-name {
+    font-size: 13px;
+    font-weight: 480;
+    color: var(--muted);
+  }
+  .post-actions button,
+  .stamp {
+    color: var(--muted);
+  }
+  .post-actions button:hover,
+  .post-actions button[aria-pressed='true'] {
+    color: var(--accent-ink);
+  }
+  .tag {
+    font-size: 11px;
+    font-weight: 610;
+    line-height: 18px;
+    background: #dfe1e6;
+    color: #344563;
+    padding-inline: 5px;
+  }
+  .thread-view {
+    --reading: 840px;
+  }
+  .thread-view .modal-heading,
+  .thread-brand {
+    border-bottom: 1px solid var(--line);
+    background: white;
+  }
+  .thread-actions .page-search {
+    background: white;
+    border: 1px solid #b3b9c4;
+    border-radius: 4px;
+    margin-top: 6px;
+  }
+  .thread-nav .thread-space {
+    padding-top: 20px;
+  }
+  .thread-view .full .writer-name,
+  .thread-view .reply .writer-name {
+    font-weight: 610;
+    font-size: 14px;
+  }
+  .thread-view .full {
+    display: flex;
+    flex-direction: column;
+  }
+  .thread-view .full > .content[role='heading'] {
+    order: -1;
+    margin: 0 0 18px;
+    font-size: clamp(21px, 2vw, 28px);
+    font-weight: 640;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+  }
+  .thread-view .full > .content {
+    font-size: 17px;
+    line-height: 1.8;
+    margin: 19px 0;
+  }
+  .thread-view .full > .post-actions {
+    margin-top: 16px;
+    gap: 21px;
+  }
+  .thread-view .conversation h3 {
+    font-size: 18px;
+    margin-block: 22px;
+    padding-top: 24px;
+  }
+  .thread-view .reply > .content,
+  .thread-view .reply-tools,
+  .thread-view .reply .emoji-chips {
+    margin-left: 44px;
+  }
+  .thread-view .reply > .content {
+    margin-top: 0;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .thread-view .reply + .reply {
+    margin-top: 17px;
+  }
+  .thread-view .comment-form {
+    gap: 12px;
+    align-items: center;
+    border-top: 1px solid var(--line);
+    padding: 16px 0 0;
+  }
+  .thread-view .comment-form textarea {
+    padding: 8px 11px;
+    border-color: #8590a2;
+  }
+  .thread-view .comment-form button {
+    min-height: 36px;
+    padding: 6px 14px;
+    max-width: 6em;
+  }
+  .space-art {
+    width: 184px;
+    margin-bottom: 8px;
+  }
+  .entry-content {
+    width: min(470px, 100%);
+  }
+  .entry-content h1 {
+    font-size: 26px;
+    font-weight: 630;
+  }
+  .entry-content .prompt {
+    margin-top: 10px;
+    gap: 11px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    min-height: 0;
+  }
+  .entry-code input {
+    font-size: 16px;
+    line-height: 1.5;
+    border: 1px solid #8590a2;
+    border-radius: 4px;
+    padding: 9px 12px;
+  }
+  .wiki-field-label {
+    display: block;
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 570;
+    color: #44546f;
+  }
+  .entry-content .entry-login {
+    color: var(--primary);
+  }
+  .entry-content .send {
+    border-radius: 4px;
+    width: 40px;
+    height: 36px;
+  }
+  #invite-source {
+    background: var(--tint);
+    color: var(--ink);
+    border-radius: 4px;
+    padding: 12px 14px;
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .entry-short .space-art {
+    display: none;
+  }
+  @media (max-height: 540px) {
+    .space-art {
+      display: none;
+    }
+  }
+  @media (max-width: 1030px) {
+    .wiki-brand span {
+      display: none;
+    }
+  }
+  @media (max-width: 890px) {
+    .top-inner {
+      gap: 4px;
+    }
+    .workspace:not(.welcome) .right-tools {
+      margin-left: 0;
+    }
+    .top-inner > .search-mobile {
+      margin-left: auto;
+      flex: none;
+    }
+    .top-inner.searching > .search {
+      width: calc(100% - 32px);
+      right: 16px;
+      height: 42px;
+    }
+    .top-inner.searching > .search input {
+      font-size: 16px;
+    }
+    .top-inner.searching .wiki-create {
+      display: none;
+    }
+    .wiki-create.button {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom) + 18px);
+      right: max(env(safe-area-inset-right), 19px);
+      height: 44px;
+      padding-inline: 16px;
+      box-shadow: 0 3px 10px #091e4238;
+      border-radius: 8px;
+    }
+  }
+  @media (max-width: 610px) {
+    .page {
+      margin-top: 20px;
+    }
+    .wiki-heading-row h1 {
+      font-size: 23px;
+    }
+    .wiki-heading {
+      margin-bottom: 8px;
+    }
+    .wiki-crumbs {
+      margin-bottom: 9px;
+    }
+    .posts .post.card {
+      padding: 15px 0 10px;
+    }
+    .thread-view .comment-form {
+      gap: 8px;
+      padding-top: 10px;
+    }
+    .thread-view .comment-form button {
+      padding-inline: 10px;
+    }
+    .entry-content .prompt-tools {
+      gap: 4px;
+    }
+  }
+}
+@container (max-height:400px) {
+  :root[data-theme='codex'] .thread-view .comment-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  :root[data-theme='codex'] .thread-view .compose-context {
+    display: none;
+  }
+  .modal.thread-view .modal-box {
+    padding-bottom: 5px;
+  }
+  .modal.thread-view .modal-heading {
+    min-height: 38px;
+  }
+  .modal.thread-view .conversation {
+    padding-block: 8px;
+  }
+  .modal.thread-view .comment-form {
+    padding-block: 3px;
+    margin-top: 3px;
+  }
+  .modal.thread-view .comment-form textarea {
+    height: 40px;
+    padding-block: 5px;
+  }
+  .modal.thread-view .modal-box > .confirm {
+    margin-block: 1px;
+    padding-block: 2px;
+  }
+}
+@media (forced-colors: active) {
+  .filters button[aria-pressed='true'],
+  .theme-picker button[aria-pressed='true'],
+  .thread-link.active {
+    outline: 2px solid Highlight;
+  }
+}

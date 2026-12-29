@@ -14,6 +14,8 @@ const primary = '河畔书房'
 const secondary = '山野研究所'
 const note = '今天路上遇见一只橘猫，它一路跟着我走到了家门口。'
 const other = '山里的花开了，周末去散步吧。'
+const wiki = process.argv.includes('--confluence')
+const theme = wiki ? 'Confluence' : 'Codex'
 const snapshots = process.env.WORKSPACE_PREVIEW ? await mkdtemp('/tmp/treehole-workspace-') : null
 const browser = await chromium.launch({ args: ['--disable-webgl'] })
 const server = createLocalServer({ dbPath: ':memory:', creationCodes: grants })
@@ -26,8 +28,8 @@ let phase = 'creating the two isolated communities'
 
 async function seed() {
   const context = await browser.newContext()
-  const post = async (path, data) => {
-    const r = await context.request.post(origin + '/api/' + path, { headers: { origin }, data })
+  const post = async (path, data, client = context) => {
+    const r = await client.request.post(origin + '/api/' + path, { headers: { origin }, data })
     assert.equal(r.status(), 200, path)
     return r.json()
   }
@@ -44,6 +46,25 @@ async function seed() {
     [note, '日常'],
   ])
     await post(first, { content, category })
+  const address = 'communities/' + profile.communities[0].id
+  const invitation = await context.request.get(origin + '/api/' + address + '/invite')
+  const visitor = await browser.newContext()
+  await post(
+    'register',
+    {
+      username: 'reader-' + creationCode().slice(0, 10),
+      password: creationCode(),
+      avatar: 1,
+      inviteCode: (await invitation.json()).code,
+    },
+    visitor,
+  )
+  const feed = await (await context.request.get(origin + '/api/' + first)).json()
+  const thread = first + '/' + feed.posts.find((p) => p.content === note).id + '/comments'
+  await post(thread, { content: '它是不是尾巴尖有一小截白色？我早上也在巷口见过它。' }, visitor)
+  await post(thread, { content: '是的！它在门口坐了好久，最后在花盆旁边睡着了。' })
+  await post(thread, { content: '明天再路过的时候，看看它还在不在。' }, visitor)
+  await visitor.close()
   const code = await createInvitation(browser, origin, grants[1], secondary)
   const { community } = await post('communities/join', { code })
   await post('communities/' + community.id + '/posts', { content: other, category: '分享' })
@@ -59,20 +80,30 @@ async function inspect(page, label) {
       animations: 'disabled',
       mask: [page.locator('input:not(:placeholder-shown), .code-field')],
     })
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label)
+  assert.ok(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth <= innerWidth &&
+        [...document.querySelectorAll('.modal-box,.conversation,.thread-view')].every(
+          (el) => el.scrollWidth <= el.clientWidth + 1,
+        ),
+    ),
+    label,
+  )
 }
 
 async function exercise(mobile) {
   const device = mobile ? 'mobile' : 'desktop'
   phase = device + ' guest gate'
   const viewport = mobile ? { width: 320, height: 568 } : { width: 1440, height: 900 }
-  const page = await browser.newPage({
+  const context = await browser.newContext({
     viewport,
     hasTouch: mobile,
     isMobile: mobile,
     locale: 'zh-CN',
     reducedMotion: 'reduce',
   })
+  const page = await context.newPage()
   page.setDefaultTimeout(12000)
   const errors = []
   let feedReads = 0
@@ -103,9 +134,25 @@ async function exercise(mobile) {
   }
   await page.goto(origin)
   await gate()
+  async function chooseTheme(name) {
+    const initial = feedReads
+    const scope = (await page.locator('.thread-view').count()) ? page.locator('.thread-view') : page
+    phase = device + ' switching to ' + name
+    await activate('切换主题', scope)
+    await activate(name, scope.locator('.theme-picker'))
+    await page.locator('html[data-theme=' + name.toLowerCase() + ']').waitFor()
+    assert.equal(initial, feedReads)
+  }
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'codex')
+  if (wiki) {
+    await chooseTheme(theme)
+    await page.reload()
+    await gate()
+  }
+  assert.equal(await page.locator('html').getAttribute('data-theme'), theme.toLowerCase())
   await inspect(page, device + '-entry')
   if (!mobile) {
-    await activate('新对话')
+    await activate(wiki ? '输入邀请码' : '新对话')
     await page.locator('.entry-code input:focus').waitFor()
     await activate('获取邀请码')
     const help = page.getByRole('dialog', { name: '获取邀请码' })
@@ -126,6 +173,10 @@ async function exercise(mobile) {
   if (!(await community.innerText()).includes(primary)) await switchTo(primary)
   await posts(page, note).waitFor()
   assert.ok(!(await page.locator('body').innerText()).includes(credentials.username))
+  if (mobile) {
+    const width = await page.locator('.top-inner .communities .truncate').evaluate((el) => el.clientWidth)
+    assert.ok(width > 31, 'community switch must remain legible at 320px')
+  }
   await inspect(page, device + '-feed')
 
   phase = device + ' thread shortcut'
@@ -134,8 +185,68 @@ async function exercise(mobile) {
   if (mobile) await thread.tap()
   else await thread.press('Enter')
   const opened = page.getByRole('dialog', { name: '树洞详情' })
-  await opened.getByText(note, { exact: true }).waitFor()
-  await activate('关闭', opened)
+  await opened.locator('.full .content').getByText(note, { exact: true }).waitFor()
+  await opened.locator('.reply').nth(2).waitFor()
+  assert.equal(await page.title(), theme)
+  if (!mobile) {
+    phase = 'switching themes in a second tab'
+    const sibling = await context.newPage()
+    sibling.setDefaultTimeout(12000)
+    await sibling.goto(origin)
+    await sibling.locator('.feed').waitFor()
+    for (const choice of [wiki ? 'Codex' : 'Confluence', theme]) {
+      await button(sibling, '切换主题').click()
+      await button(sibling, choice).click()
+      await page.locator('html[data-theme=' + choice.toLowerCase() + ']').waitFor()
+    }
+    await sibling.close()
+    await page.bringToFront()
+  }
+  const reply = opened.locator('.reply[data-mine=true]')
+  const bubble = reply.locator('.content')
+  assert.equal(await opened.locator('.writer .initials').count(), wiki ? 4 : 0)
+  assert.equal(await bubble.evaluate((el) => parseInt(getComputedStyle(el).borderRadius) > 12), !wiki)
+  await inspect(page, device + '-thread')
+  if (mobile) {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await inspect(page, 'phone-thread')
+    await page.setViewportSize(viewport)
+  }
+  phase = device + ' live theme switch with a draft'
+  const draft = opened.getByLabel('评论', { exact: true })
+  const otherReply = opened.locator('.reply[data-mine=false]').first()
+  await activate('回复', otherReply)
+  const nickname = await otherReply.locator('.community-nickname').innerText()
+  assert.equal(await draft.inputValue(), '@' + nickname + ' ')
+  if (!wiki) {
+    await activate('引用原文', opened)
+    assert.ok((await draft.inputValue()).includes(note))
+  }
+  if (!mobile) {
+    const filter = opened.getByLabel('在已加载内容中搜索')
+    await filter.fill('橘猫')
+    assert.equal(await opened.locator('.thread-link').count(), 1)
+    await filter.clear()
+  }
+  await draft.fill('草稿不丢失')
+  await chooseTheme(wiki ? 'Codex' : 'Confluence')
+  assert.equal(await draft.inputValue(), '草稿不丢失')
+  assert.equal(await opened.locator('.writer .initials').count(), wiki ? 0 : 4)
+  await chooseTheme(theme)
+  if (!mobile) {
+    const another = opened.locator('.thread-nav .thread-link:not(.active)').first()
+    await another.click()
+    await activate('继续写', opened)
+    assert.equal(await draft.inputValue(), '草稿不丢失')
+    await another.click()
+    await activate('放弃', opened)
+    await opened.locator('.full .content').filter({ hasNotText: note }).waitFor()
+  } else await draft.clear()
+  if (!mobile) {
+    await activate(wiki ? '创建页面' : '新对话', opened)
+    await page.locator('.write-dialog').waitFor()
+    await activate('关闭', page.locator('.write-dialog'))
+  } else await activate('关闭', opened)
   assert.equal(await page.locator('.rail-dialog').count(), 0)
   phase = device + ' workspace navigation'
   if (!mobile) {
@@ -229,7 +340,12 @@ async function exercise(mobile) {
   await written.waitFor()
   await activate('查看评论', written)
   const detail = page.getByRole('dialog', { name: '树洞详情' })
-  await detail.getByText(content, { exact: true }).waitFor()
+  await detail.locator('.full .content').getByText(content, { exact: true }).waitFor()
+  await detail.locator('.conversation[aria-busy=false]').waitFor()
+  await draft.fill('这是一条回复')
+  if (mobile) await activate('发送', detail)
+  else await draft.press('Control+Enter')
+  await detail.locator('.reply .content').filter({ hasText: '这是一条回复' }).waitFor()
   await activate('关闭', detail)
   await activate('收藏', written)
   await button(written, '取消收藏').waitFor()
@@ -257,6 +373,7 @@ async function exercise(mobile) {
   await page.context().close()
   console.log(
     'PASS',
+    theme,
     device,
     'invite gate, navigation, search, composer, detail, saved posts, community isolation and logout',
   )

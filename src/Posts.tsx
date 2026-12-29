@@ -11,7 +11,23 @@ import {
   type PointerEvent,
   type RefObject,
 } from 'react'
-import { Bookmark, Heart, MessageCircle, Ellipsis, Copy, Trash2, Send, PenLine, Info } from 'lucide-react'
+import {
+  Bookmark,
+  Heart,
+  MessageCircle,
+  Ellipsis,
+  Copy,
+  Trash2,
+  ArrowUp,
+  PenLine,
+  Info,
+  MessageSquare,
+  FileText,
+  ThumbsUp,
+  Plus,
+  Reply as ReplyIcon,
+  FolderClosed,
+} from 'lucide-react'
 import {
   api,
   ApiError,
@@ -28,7 +44,9 @@ import {
   type Community,
 } from './model'
 import { AdminBadge, ErrorText, Menu, Modal, PlainText, Writer, memberName } from './ui'
-import { AvatarArt } from './art'
+import { Initials, ThemeMark, useConfluence } from './Appearance'
+import { ThemeMenu } from './Theme'
+import { ThreadSidebar, ThreadTitle } from './ThreadNavigation'
 import { failedPoll, poll } from './polling'
 import { Toast } from './Toast'
 import { useOffline } from './useOffline'
@@ -105,6 +123,9 @@ async function copyText(value: string, source: HTMLElement | null, notify: Actio
 
 export function PostCard(props: Actions & { detail?: boolean; onMissing?: () => void }) {
   const { post: p, open, detail, community, update, notify } = props
+  const wiki = useConfluence()
+  const Like = wiki ? ThumbsUp : Heart
+  const pageTitle = wiki && detail && !p.content.includes('\n') && Array.from(p.content).length <= 50
   const canDelete = p.mine || props.isAdmin
   const [busy, working] = useState(false)
   const [confirm, ask] = useState(false)
@@ -129,7 +150,7 @@ export function PostCard(props: Actions & { detail?: boolean; onMissing?: () => 
       observer.disconnect()
       document.fonts.removeEventListener('loadingdone', measure)
     }
-  }, [detail, p.content])
+  }, [detail, p.content, wiki])
   async function react(action: 'like' | 'save') {
     if (busy) return
     if (navigator.onLine === false) return notify('网络已断开，请联网后重试。')
@@ -180,7 +201,12 @@ export function PostCard(props: Actions & { detail?: boolean; onMissing?: () => 
   const emojiControls = useEmojiReplies(props.reactions, notify)
   const emoji = emojiControls(url + '/emoji', p.emojis, (emojis) => update({ id: p.id, emojis }), failed, busy)
   return (
-    <article className={detail ? 'post full' : 'card post'}>
+    <article className={detail ? 'post full' : 'card post'} data-mine={p.mine}>
+      {!detail && (
+        <Button className="open-session" onClick={() => open(p)} aria-label={wiki ? '打开页面' : '打开会话'}>
+          {wiki ? <FileText size={19} /> : <MessageSquare size={17} />}
+        </Button>
+      )}
       <div className="post-head">
         <Writer item={p} alias={detail} />
         <Menu align="right" label={<Ellipsis size={21} />} name="更多操作" className="more">
@@ -213,6 +239,8 @@ export function PostCard(props: Actions & { detail?: boolean; onMissing?: () => 
       )}
       <div
         className="content"
+        role={pageTitle ? 'heading' : undefined}
+        aria-level={pageTitle ? 1 : undefined}
         ref={body}
         {...textPress}
         onClick={() => {
@@ -233,12 +261,16 @@ export function PostCard(props: Actions & { detail?: boolean; onMissing?: () => 
           disabled={busy}
           onClick={() => react('like')}
         >
-          <Heart size={19} fill={p.liked ? 'currentColor' : 'none'} />
+          <Like size={19} fill={p.liked ? 'currentColor' : 'none'} />
           {p.likes}
         </Button>
         <Button
           aria-label="查看评论"
-          onClick={() => (detail ? document.querySelector('textarea')?.focus() : open(p))}
+          onClick={() =>
+            detail
+              ? document.querySelector<HTMLTextAreaElement>('.detail-dialog .comment-form textarea')?.focus()
+              : open(p)
+          }
         >
           <MessageCircle size={19} />
           {p.commentCount}
@@ -333,6 +365,7 @@ export function Write({
   done: () => void
   initial: Category
 }) {
+  const wiki = useConfluence()
   const [category, set] = useState(initial)
   const url = communityPath(community.id) + '/posts'
   const publishLimit = useSubmitLimit(url)
@@ -371,6 +404,7 @@ export function Write({
   return (
     <Modal
       title="写树洞"
+      heading={<h2>{wiki ? '创建页面' : '新对话'}</h2>}
       close={() => {
         if (!busy) length ? ask(true) : close()
       }}
@@ -378,7 +412,7 @@ export function Write({
     >
       <Form onSubmit={publish} className="stack">
         <div className="inline post-destination">
-          <AvatarArt size={36} index={avatar} />
+          {wiki ? <Initials name={community.nickname} index={avatar} /> : <ThemeMark wiki={false} />}
           <bdi className="community-nickname">{memberName(avatar, community.nickname)}</bdi>
           {isAdmin && <AdminBadge />}
           <span className="hint truncate">发布到 {community.name}</span>
@@ -474,6 +508,10 @@ function handlesThreadRefresh(event?: Event) {
 export function Detail(
   props: Actions &
     DraftEditor & {
+      pages: Post[]
+      create: () => void
+      space: string
+      avatar: number
       threadEvents: EventTarget
       close: () => void
       initialThread?: Thread
@@ -482,6 +520,7 @@ export function Detail(
     },
 ) {
   const offline = useOffline()
+  const wiki = useConfluence()
   const { post, community, close, update, initialThread } = props
   const textPress = useTextPress()
   const [comments, set] = useState<Reply[]>(initialThread?.comments ?? [])
@@ -500,6 +539,7 @@ export function Detail(
   const conversation = useRef<HTMLDivElement>(null)
   const [text, write] = useState('')
   const [discard, confirmDiscard] = useState(false)
+  const destination = useRef<number | 'new' | null>(null)
   const edits = useRef(0)
   const requestId = useRef<string | null>(null)
   const editor = useRef<HTMLTextAreaElement>(null)
@@ -713,7 +753,43 @@ export function Detail(
       working(false)
     }
   }
-  const dismiss = () => (length ? confirmDiscard(true) : close())
+  function changeText(value: string) {
+    edits.current++
+    requestId.current = null
+    confirmDiscard(false)
+    write(value)
+    fail('')
+  }
+  function replyTo(item: Reply) {
+    const prefix = '@' + memberName(item.avatar, item.nickname) + ' '
+    if (!text.startsWith(prefix)) changeText(prefix + text)
+    editor.current?.focus()
+    requestAnimationFrame(() => editor.current?.setSelectionRange(prefix.length, prefix.length))
+  }
+  function quotePost() {
+    const sample = Array.from(post.content.trim().replace(/\s+/g, ' ')).slice(0, 64).join('')
+    const quote = '「' + sample + (sample.length < post.content.length ? '…' : '') + '」\n'
+    if (!text.startsWith(quote)) changeText(quote + text)
+    editor.current?.focus()
+    requestAnimationFrame(() => editor.current?.setSelectionRange(quote.length, quote.length))
+  }
+  function dismiss() {
+    destination.current = null
+    if (length) confirmDiscard(true)
+    else close()
+  }
+  function switchPage(next?: Post) {
+    if (next?.id === post.id || changing.current) return
+    if (!length) return next ? props.open(next) : props.create()
+    destination.current = next?.id ?? 'new'
+    confirmDiscard(true)
+  }
+  function discardAndLeave() {
+    if (destination.current === 'new') return props.create()
+    const next = props.pages.find((p) => p.id === destination.current)
+    if (next) props.open(next)
+    else close()
+  }
   if (gone)
     return (
       <Modal title="树洞详情" close={dismiss} kind="detail-dialog">
@@ -766,7 +842,27 @@ export function Detail(
       </Modal>
     )
   return (
-    <Modal title="树洞详情" close={dismiss} kind="detail-dialog">
+    <Modal
+      title="树洞详情"
+      close={dismiss}
+      kind="detail-dialog thread-view"
+      sidebar={
+        <ThreadSidebar
+          pages={props.pages}
+          space={props.space}
+          post={post}
+          open={switchPage}
+          create={() => switchPage()}
+          disabled={busy}
+        />
+      }
+      heading={
+        <>
+          <ThreadTitle space={props.space} post={post} back={dismiss} />
+          <ThemeMenu />
+        </>
+      }
+    >
       <div role="status">{props.toast && <Toast text={props.toast} />}</div>
       {removedTarget && (
         <p className="hint" role="status">
@@ -776,7 +872,7 @@ export function Detail(
       <div className="conversation" ref={conversation} aria-busy={(busy || retrying) && !offline}>
         <PostCard {...props} detail onMissing={unavailable} />
         <h3 ref={heading} tabIndex={-1}>
-          全部评论 · {post.commentCount}
+          {wiki ? '评论' : '对话'} · {post.commentCount}
         </h3>
         {thread && thread.firstComment && comments[0]?.id > thread.firstComment && (
           <div className="reply-pages">
@@ -827,9 +923,34 @@ export function Detail(
             busy,
           )
           return (
-            <div className={'reply' + (target === c.id ? ' reply-target' : '')} data-reply={c.id} key={c.id}>
+            <div
+              className={'reply' + (target === c.id ? ' reply-target' : '')}
+              data-mine={c.mine}
+              data-reply={c.id}
+              key={c.id}
+            >
               <div className="post-head">
                 <Writer item={c} alias />
+              </div>
+              <div className="content" {...textPress}>
+                <PlainText text={c.content} />
+              </div>
+              <div className="reply-tools">
+                <Button
+                  className={wiki ? 'reply-to' : 'icon-button'}
+                  aria-label="回复"
+                  data-hint="回复"
+                  onClick={() => replyTo(c)}
+                >
+                  {wiki ? '回复' : <ReplyIcon size={15} />}
+                </Button>
+                <Button
+                  className="icon-button"
+                  aria-label="复制评论"
+                  onClick={(e) => copyText(c.content, e.currentTarget, props.notify)}
+                >
+                  <Copy size={15} />
+                </Button>
                 <EmojiPicker {...emoji} />
                 {c.mine && (
                   <Button
@@ -844,9 +965,6 @@ export function Detail(
                     <Trash2 size={15} />
                   </Button>
                 )}
-              </div>
-              <div className="content" {...textPress}>
-                <PlainText text={c.content} />
               </div>
               <EmojiChips {...emoji} />
               {deleting === c.id && (
@@ -904,7 +1022,7 @@ export function Detail(
           >
             继续写
           </Button>
-          <Button className="danger" onClick={close}>
+          <Button className="danger" onClick={discardAndLeave}>
             放弃
           </Button>
         </div>
@@ -915,27 +1033,50 @@ export function Detail(
         </span>
       )}
       <Form className="comment-form" onSubmit={submit}>
+        {wiki && <Initials index={props.avatar} name={community.nickname} />}
         <TextArea
           ref={editor}
-          placeholder="写下你的评论，最多 500 字"
+          placeholder={wiki ? '添加评论…' : '继续对话…'}
+          onKeyDown={(e) => {
+            if (
+              e.key === 'Enter' &&
+              (e.metaKey || e.ctrlKey) &&
+              !e.nativeEvent.isComposing &&
+              e.keyCode !== 229
+            ) {
+              e.preventDefault()
+              e.currentTarget.form?.requestSubmit()
+            }
+          }}
           value={text}
           rows={2}
           aria-label="评论"
           {...plainOnly(fail)}
-          onChange={(e) => {
-            edits.current++
-            requestId.current = null
-            confirmDiscard(false)
-            write(e.target.value)
-            fail('')
-          }}
+          onChange={(e) => changeText(e.target.value)}
         />
+        {!wiki && (
+          <div className="compose-context">
+            <Button
+              className="tool"
+              type="button"
+              aria-label="引用原文"
+              data-hint="引用原文"
+              onClick={quotePost}
+            >
+              <Plus size={18} />
+            </Button>
+            <FolderClosed size={15} />
+            <bdi className="truncate">{props.space}</bdi>
+            <span className="key-tip">Ctrl / ⌘ + Enter</span>
+          </div>
+        )}
         <Button
           className="button primary"
+          aria-label={replyLimit.seconds ? undefined : '发送'}
+          aria-keyshortcuts="Control+Enter Meta+Enter"
           disabled={busy || offline || !length || length > 500 || discard || !!replyLimit.seconds}
         >
-          {!replyLimit.seconds && <Send size={16} />}
-          {replyLimit.seconds ? replyLimit.seconds + ' 秒后重试' : '发送'}
+          {replyLimit.seconds ? replyLimit.seconds + ' 秒后重试' : wiki ? '发送' : <ArrowUp size={19} />}
         </Button>
       </Form>
     </Modal>

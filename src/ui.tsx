@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { X, Check, ChevronDown, ShieldCheck } from 'lucide-react'
+import { useConfluence, Initials } from './Appearance'
 import { AvatarArt, avatarNames } from './art/avatars'
 import { relative, type Reply, type Post, type Category } from './model'
 import './overlay.css'
@@ -63,7 +64,11 @@ export function Modal({
   title,
   close,
   kind = '',
+  heading,
+  sidebar,
 }: {
+  heading?: ReactNode
+  sidebar?: ReactNode
   children: ReactNode
   title: string
   close: () => void
@@ -174,9 +179,10 @@ export function Modal({
         }}
         tabIndex={-1}
       >
+        {sidebar}
         <section className="modal-box">
           <div className="modal-heading">
-            <h2>{title}</h2>
+            {heading ?? <h2>{title}</h2>}
             <Button
               className="icon-button"
               onClick={close}
@@ -386,12 +392,14 @@ export function memberName(avatar: number, nickname?: string) {
 }
 
 export function Writer({ item, alias = false }: { item: Post | Reply; alias?: boolean }) {
+  const wiki = useConfluence()
+  const name = memberName(item.avatar, item.nickname)
   return (
     <div className="writer">
-      <AvatarArt index={item.avatar} size={'category' in item ? 42 : 35} />
+      {wiki && <Initials name={name} index={item.avatar} />}
       <div>
         <div className="writer-name" data-hint={'社区匿名编号 #' + item.alias}>
-          <bdi className="community-nickname">{memberName(item.avatar, item.nickname)}</bdi>
+          <bdi className="community-nickname">{name}</bdi>
           {item.mine && <small>我</small>}
           {item.isAdmin && <AdminBadge />}
           {'category' in item && <Tag category={item.category} />}
