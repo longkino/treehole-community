@@ -96,7 +96,13 @@ export function mergeLatest(current: Feed, first: Feed): Feed {
 }
 
 function atTop() {
-  return window.scrollY <= 8 && !document.hidden && navigator.onLine && !window.getSelection()?.toString()
+  if (document.hidden || !navigator.onLine || window.getSelection()?.toString()) return false
+  if (window.scrollY <= 8) return true
+  const discussion = document.querySelector('.wiki-reading #discussion')
+  if (!discussion) return false
+  // Jumping past the article places the list just under the sticky toolbar.
+  const top = discussion.getBoundingClientRect().top
+  return top >= parseFloat(getComputedStyle(discussion).scrollMarginTop) - 8 && top < window.innerHeight
 }
 
 type Pending = { source: object; id: number }
@@ -122,7 +128,11 @@ export function useNewPosts(
       () => explicit || safe(),
       () => {
         setPending((p) => (p === wanted ? undefined : p))
-        if (explicit) window.scrollTo({ top: 0, behavior: 'instant' })
+        if (explicit) {
+          const discussion = document.querySelector('.wiki-reading #discussion')
+          if (discussion) discussion.scrollIntoView({ block: 'start', behavior: 'instant' })
+          else window.scrollTo({ top: 0, behavior: 'instant' })
+        }
       },
     )
   }

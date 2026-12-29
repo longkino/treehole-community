@@ -1,0 +1,308 @@
+/* Confluence page reading surface and its separate comments panel. */
+:root[data-theme='confluence'] .modal.thread-view[data-open] {
+  --wiki-nav-width: 320px;
+  --wiki-comments-width: 380px;
+  display: grid;
+  grid-template-columns: var(--wiki-nav-width) minmax(0, 1fr) var(--wiki-comments-width);
+  grid-template-rows: 48px minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #fff;
+}
+
+:root[data-theme='confluence'] .modal.thread-view .wiki-panel-bar {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 48px;
+  padding: 0 15px 0 12px;
+  gap: 4px;
+  color: #172b4d;
+  background: #fff;
+  border-bottom: 1px solid #dfe1e6;
+  z-index: 2;
+}
+
+:root[data-theme='confluence'] .modal.thread-view .wiki-panel-bar .wiki-filter {
+  min-width: 0;
+  flex: 0 1 min(39vw, 590px);
+  margin-left: auto;
+  margin-right: 4px;
+}
+:root[data-theme='confluence'] .modal.thread-view .wiki-panel-bar .wiki-create {
+  margin-right: max(8px, calc((100vw - min(39vw, 590px) - 75px) / 2 - 64px));
+  min-height: 32px;
+  height: 32px;
+}
+
+:root[data-theme='confluence'] .modal.thread-view .thread-nav.wiki-panel-nav {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+  background: #fff;
+  border-right: 1px solid #dfe1e6;
+}
+
+:root[data-theme='confluence'] .modal.thread-view .thread-nav.wiki-panel-nav[hidden] {
+  display: none;
+}
+
+:root[data-theme='confluence'] .modal.thread-view .thread-nav.wiki-panel-nav > * {
+  flex-shrink: 0;
+}
+
+:root[data-theme='confluence'] .modal.thread-view[data-open]:has(> .wiki-panel-nav[hidden]) {
+  --wiki-nav-width: 0px;
+}
+
+:root[data-theme='confluence'] .modal.thread-view .wiki-reader {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 clamp(24px, 4vw, 58px) 56px;
+  background: #fff;
+  scroll-padding-block: 20px;
+}
+
+:root[data-theme='confluence'] .modal.thread-view > .modal-box {
+  grid-column: 3;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
+  padding: 0 0 max(env(safe-area-inset-bottom), 14px);
+  background: #fff;
+  border-left: 1px solid #dfe1e6;
+  border-radius: 12px 0 0;
+  box-shadow: -10px 0 28px #091e4212;
+}
+
+:root[data-theme='confluence'] .modal.thread-view > .modal-box > .modal-heading {
+  flex: none;
+  min-height: 56px;
+  padding: 0 18px;
+  gap: 10px;
+  border-bottom: 1px solid #ebecf0;
+  background: #fff;
+}
+
+:root[data-theme='confluence'] .modal.thread-view > .modal-box > .modal-heading :is(h2, .thread-title) {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  color: #172b4d;
+  font-size: 16px;
+  font-weight: 620;
+}
+
+:root[data-theme='confluence'] .modal.thread-view > .modal-box > .conversation {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 18px 18px 22px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 14px;
+  background: #fff;
+}
+
+:root[data-theme='confluence'] .modal.thread-view > .modal-box .conversation .full {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 10px;
+  border-bottom: 1px solid #ebecf0;
+}
+
+:root[data-theme='confluence']
+  .modal.thread-view
+  > .modal-box
+  .conversation
+  .full
+  :is(.post-actions, .emoji-chips) {
+  margin: 3px 0 0 40px;
+  gap: 12px;
+}
+:root[data-theme='confluence'] .modal.thread-view > .modal-box .conversation .full .post-actions > button {
+  min-height: 30px;
+  font-size: 12px;
+}
+:root[data-theme='confluence'] .modal.thread-view > .modal-box .conversation .full .post-actions svg {
+  width: 16px;
+  height: 16px;
+}
+:root[data-theme='confluence'] .modal.thread-view > .modal-box .conversation .full > .content {
+  margin: 4px 0 0 40px;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+:root[data-theme='confluence'] .modal.thread-view > .modal-box .conversation h3 {
+  border-top: 0;
+  margin: 11px 0;
+  padding: 0;
+  color: #505258;
+  font-size: 12px;
+  font-weight: 510;
+}
+
+:root[data-theme='confluence'] .modal.thread-view > .modal-box .reply {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+:root[data-theme='confluence'] .modal.thread-view > .modal-box .reply + .reply {
+  margin-top: 18px;
+}
+
+:root[data-theme='confluence'] .modal.thread-view > .modal-box .reply > .content,
+:root[data-theme='confluence'] .modal.thread-view > .modal-box .reply-tools,
+:root[data-theme='confluence'] .modal.thread-view > .modal-box .reply .emoji-chips {
+  margin-left: 40px;
+}
+
+:root[data-theme='confluence'] .modal.thread-view > .modal-box .reply > .content {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+:root[data-theme='confluence'] .modal.thread-view > .modal-box .comment-form {
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 16px max(14px, env(safe-area-inset-bottom));
+  border-top: 1px solid #dfe1e6;
+  background: #fff;
+}
+
+:root[data-theme='confluence'] .modal.thread-view > .modal-box .comment-form textarea {
+  min-width: 0;
+  min-height: 42px;
+  max-height: 120px;
+  flex: 1;
+  resize: none;
+  padding: 10px 11px;
+  border: 1px solid #8590a2;
+  border-radius: 5px;
+  background: #fff;
+  font-size: 14px;
+}
+
+:root[data-theme='confluence'] .modal.thread-view > .modal-box .comment-form button {
+  flex: none;
+  min-height: 36px;
+  padding: 6px 12px;
+  max-width: 6em;
+}
+
+@media (max-width: 1100px) {
+  :root[data-theme='confluence'] .modal.thread-view[data-open] {
+    --wiki-nav-width: 280px;
+    --wiki-comments-width: 350px;
+  }
+
+  :root[data-theme='confluence'] .modal.thread-view .wiki-reader {
+    padding-inline: 28px;
+  }
+}
+
+@media (max-width: 980px) and (min-width: 841px) {
+  :root[data-theme='confluence'] .modal.thread-view[data-open] {
+    --wiki-nav-width: 210px;
+    --wiki-comments-width: 330px;
+  }
+  :root[data-theme='confluence'] .modal.thread-view .wiki-reader {
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 840px) {
+  :root[data-theme='confluence'] .modal.thread-view[data-open] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 0;
+  }
+
+  :root[data-theme='confluence'] .modal.thread-view .wiki-panel-bar,
+  :root[data-theme='confluence'] .modal.thread-view .thread-nav.wiki-panel-nav,
+  :root[data-theme='confluence'] .modal.thread-view .wiki-reader {
+    display: none;
+  }
+
+  :root[data-theme='confluence'] .modal.thread-view > .modal-box {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding-bottom: max(env(safe-area-inset-bottom), 8px);
+  }
+
+  :root[data-theme='confluence'] .modal.thread-view > .modal-box > .modal-heading {
+    min-height: 50px;
+    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  }
+
+  :root[data-theme='confluence'] .modal.thread-view > .modal-box > .conversation {
+    padding: 14px max(14px, env(safe-area-inset-left)) 18px;
+  }
+
+  :root[data-theme='confluence'] .modal.thread-view > .modal-box .comment-form {
+    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  }
+
+  :root[data-theme='confluence'] .modal.thread-view > .modal-box .comment-form textarea {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 400px) {
+  :root[data-theme='confluence'] .modal.thread-view > .modal-box > .modal-heading {
+    padding-inline: 8px;
+    gap: 5px;
+  }
+
+  :root[data-theme='confluence'] .modal.thread-view > .modal-box > .conversation {
+    padding-inline: 12px;
+  }
+
+  :root[data-theme='confluence'] .modal.thread-view > .modal-box .comment-form {
+    gap: 7px;
+    padding-inline: 8px;
+  }
+
+  :root[data-theme='confluence'] .modal.thread-view > .modal-box .comment-form button {
+    padding-inline: 8px;
+  }
+}

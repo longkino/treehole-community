@@ -24,9 +24,7 @@ import {
   MessageSquare,
   FileText,
   ThumbsUp,
-  Plus,
   Reply as ReplyIcon,
-  FolderClosed,
 } from 'lucide-react'
 import {
   api,
@@ -45,7 +43,8 @@ import {
 } from './model'
 import { AdminBadge, ErrorText, Menu, Modal, PlainText, Writer, memberName } from './ui'
 import { Initials, ThemeMark, useConfluence } from './Appearance'
-import { ThemeMenu } from './Theme'
+import { CodexTools, CodexStatus } from './CodexComposer'
+import { useOpenNotes } from './Workspace'
 import { ThreadSidebar, ThreadTitle } from './ThreadNavigation'
 import { failedPoll, poll } from './polling'
 import { Toast } from './Toast'
@@ -125,7 +124,6 @@ export function PostCard(props: Actions & { detail?: boolean; onMissing?: () => 
   const { post: p, open, detail, community, update, notify } = props
   const wiki = useConfluence()
   const Like = wiki ? ThumbsUp : Heart
-  const pageTitle = wiki && detail && !p.content.includes('\n') && Array.from(p.content).length <= 50
   const canDelete = p.mine || props.isAdmin
   const [busy, working] = useState(false)
   const [confirm, ask] = useState(false)
@@ -239,8 +237,6 @@ export function PostCard(props: Actions & { detail?: boolean; onMissing?: () => 
       )}
       <div
         className="content"
-        role={pageTitle ? 'heading' : undefined}
-        aria-level={pageTitle ? 1 : undefined}
         ref={body}
         {...textPress}
         onClick={() => {
@@ -522,6 +518,9 @@ export function Detail(
   const offline = useOffline()
   const wiki = useConfluence()
   const { post, community, close, update, initialThread } = props
+  const notes = useOpenNotes()
+  const [collapsed, collapse] = useState(false)
+  const layout = { collapsed, toggle: () => collapse((value) => !value) }
   const textPress = useTextPress()
   const [comments, set] = useState<Reply[]>(initialThread?.comments ?? [])
   const [thread, setThread] = useState(initialThread)
@@ -845,9 +844,13 @@ export function Detail(
     <Modal
       title="树洞详情"
       close={dismiss}
-      kind="detail-dialog thread-view"
+      kind={'detail-dialog thread-view' + (!wiki && collapsed ? ' cx-collapsed' : '')}
       sidebar={
         <ThreadSidebar
+          {...layout}
+          back={dismiss}
+          avatar={props.avatar}
+          community={community}
           pages={props.pages}
           space={props.space}
           post={post}
@@ -856,12 +859,7 @@ export function Detail(
           disabled={busy}
         />
       }
-      heading={
-        <>
-          <ThreadTitle space={props.space} post={post} back={dismiss} />
-          <ThemeMenu />
-        </>
-      }
+      heading={<ThreadTitle {...layout} notes={notes} space={props.space} post={post} back={dismiss} />}
     >
       <div role="status">{props.toast && <Toast text={props.toast} />}</div>
       {removedTarget && (
@@ -871,7 +869,7 @@ export function Detail(
       )}
       <div className="conversation" ref={conversation} aria-busy={(busy || retrying) && !offline}>
         <PostCard {...props} detail onMissing={unavailable} />
-        <h3 ref={heading} tabIndex={-1}>
+        <h3 id="thread-comments" ref={heading} tabIndex={-1}>
           {wiki ? '评论' : '对话'} · {post.commentCount}
         </h3>
         {thread && thread.firstComment && comments[0]?.id > thread.firstComment && (
@@ -1054,22 +1052,7 @@ export function Detail(
           {...plainOnly(fail)}
           onChange={(e) => changeText(e.target.value)}
         />
-        {!wiki && (
-          <div className="compose-context">
-            <Button
-              className="tool"
-              type="button"
-              aria-label="引用原文"
-              data-hint="引用原文"
-              onClick={quotePost}
-            >
-              <Plus size={18} />
-            </Button>
-            <FolderClosed size={15} />
-            <bdi className="truncate">{props.space}</bdi>
-            <span className="key-tip">Ctrl / ⌘ + Enter</span>
-          </div>
-        )}
+        {!wiki && <CodexTools quote={quotePost} length={length} />}
         <Button
           className="button primary"
           aria-label={replyLimit.seconds ? undefined : '发送'}
@@ -1079,6 +1062,7 @@ export function Detail(
           {replyLimit.seconds ? replyLimit.seconds + ' 秒后重试' : wiki ? '发送' : <ArrowUp size={19} />}
         </Button>
       </Form>
+      {!wiki && <CodexStatus space={props.space} length={length} />}
     </Modal>
   )
 }

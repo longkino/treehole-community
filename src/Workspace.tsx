@@ -18,6 +18,8 @@ import {
   Keyboard,
   Monitor,
   PanelLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   SquareTerminal,
   Trash2,
 } from 'lucide-react'
@@ -147,6 +149,9 @@ function Scratch({ close }: { close: () => void }) {
 }
 
 const OpenScratch = createContext<() => void>(() => {})
+export function useOpenNotes() {
+  return useContext(OpenScratch)
+}
 // Keep the local sheet in place across session renewals, game reconnects and sign-out.
 export function ScratchLayer({ children }: { children: ReactNode }) {
   const [notes, showNotes] = useState(false)
@@ -218,14 +223,17 @@ export function Workspace({ rail, nav, heading, tools, finder, children, searchi
       aria-expanded={visible || drawer}
       onClick={toggle}
     >
-      <PanelLeft size={18} />
+      {wiki ? visible ? <PanelLeftClose size={17} /> : <PanelLeftOpen size={17} /> : <PanelLeft size={16} />}
     </Button>
   )
   const side = (
     <div
       className="rail-content"
       onClick={(e) => {
-        if (mobile && (e.target as Element).closest('button:not(.folder):not(.install-button)'))
+        if (
+          mobile &&
+          (e.target as Element).closest('button:not(.folder):not(.install-button):not(.wiki-section-toggle)')
+        )
           setDrawer(false)
       }}
     >
@@ -262,13 +270,14 @@ export function Workspace({ rail, nav, heading, tools, finder, children, searchi
       <header className="topbar">
         <div className={'desk-bar top-inner ' + (searching ? 'searching' : '')}>
           {(!visible || wiki) && sideToggle}
+          {wiki && !entry && <div className="wiki-switch">{heading}</div>}
           {(wiki || !visible) && (
             <div className={wiki ? 'wiki-brand' : 'compact-brand'}>
-              <ThemeMark wiki={wiki} size={wiki ? 26 : 23} />
+              <ThemeMark wiki={wiki} size={wiki ? 24 : 20} />
               {wiki && <span>Confluence</span>}
             </div>
           )}
-          {heading}
+          {(!wiki || entry) && heading}
           {wiki && finder}
           <div className="right-tools">
             <InstallButton className="tool install-tool" />

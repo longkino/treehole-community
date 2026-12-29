@@ -1,0 +1,134 @@
+.technical-note {
+  width: 100%;
+  max-width: 760px;
+  min-width: 0;
+  color: var(--text, inherit);
+  font-size: 15px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.technical-note > * {
+  max-width: 100%;
+}
+
+.technical-note p {
+  margin: 0 0 12px;
+}
+
+.technical-note .technical-note__intro {
+  margin-bottom: 20px;
+}
+
+.technical-note h2 {
+  margin: 26px 0 10px;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.technical-note code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.technical-note__formula,
+.technical-note__code {
+  margin: 8px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid #dcdfe4;
+  border-radius: 3px;
+  background: #f4f5f7;
+  overflow-x: auto;
+}
+
+.technical-note__formula {
+  white-space: pre-wrap;
+}
+
+.technical-note__code {
+  white-space: pre-wrap;
+  line-height: 20px;
+}
+
+.technical-note__table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 8px 0 12px;
+}
+
+.technical-note table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.technical-note th,
+.technical-note td {
+  padding: 7px 10px;
+  border: 1px solid #dcdfe4;
+  vertical-align: top;
+}
+
+.technical-note thead th {
+  background: #f4f5f7;
+  font-weight: 600;
+}
+
+.technical-note tbody th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.technical-note__callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid #b3d4ff;
+  border-radius: 3px;
+  background: #e9f2ff;
+  color: #172b4d;
+}
+
+.technical-note__callout > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: #0c66e4;
+}
+
+.technical-note__callout strong {
+  display: block;
+  font-weight: 600;
+}
+
+.technical-note__callout p {
+  margin: 2px 0 0;
+}
+
+.technical-note__sources {
+  margin-top: 12px;
+  color: var(--text-subtle, inherit);
+}
+
+.technical-note__sources [data-ui='link'] {
+  color: #0c66e4;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .technical-note {
+    font-size: 14px;
+    line-height: 22px;
+  }
+  .technical-note th,
+  .technical-note td {
+    padding-inline: 7px;
+  }
+}

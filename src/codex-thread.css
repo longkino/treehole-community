@@ -1,0 +1,694 @@
+/* Desktop Codex thread shell */
+:root[data-theme='codex'] .modal.thread-view[data-open] {
+  grid-template-columns: 300px minmax(0, 1fr);
+  overflow: hidden;
+}
+
+:root[data-theme='codex'] .thread-view .thread-nav {
+  width: 300px;
+  min-width: 300px;
+  padding: 0 10px;
+  color: #343434;
+  background: #f5f5f6;
+  border-right: 1px solid #e7e7e8;
+  font-size: 13px;
+}
+
+:root[data-theme='codex'] .thread-nav .cx-window {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  height: 46px;
+  min-height: 46px;
+  padding-inline: 7px 4px;
+  border-bottom: 1px solid #e8e8e9;
+  color: #272727;
+  font-size: 14px;
+  font-weight: 570;
+}
+
+:root[data-theme='codex'] .thread-nav .cx-window > span {
+  flex: 1;
+}
+
+:root[data-theme='codex'] .thread-nav .cx-window .tool {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  border-radius: 6px;
+  color: #777;
+}
+
+:root[data-theme='codex'] .thread-nav .cx-window .tool:hover,
+:root[data-theme='codex'] .thread-nav .cx-window .tool:focus-visible {
+  color: #222;
+  background: #e8e8e9;
+}
+
+:root[data-theme='codex'] .thread-nav .thread-actions {
+  display: grid;
+  gap: 2px;
+  flex: none;
+  margin: 8px 0 5px;
+}
+
+:root[data-theme='codex'] .thread-nav .thread-actions > .rail-link,
+:root[data-theme='codex'] .thread-nav .thread-actions .page-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  color: #505050;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 450;
+  text-align: left;
+}
+
+:root[data-theme='codex'] .thread-nav .thread-actions > .rail-link:hover,
+:root[data-theme='codex'] .thread-nav .thread-actions .page-search:focus-within {
+  background: #eaeaec;
+}
+
+:root[data-theme='codex'] .thread-nav .thread-actions .page-search {
+  margin: 0;
+  padding-inline: 9px;
+}
+
+:root[data-theme='codex'] .thread-nav .thread-actions .page-search input {
+  height: 28px;
+  font-size: 13px;
+}
+
+:root[data-theme='codex'] .thread-nav .rail-caption {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 32px;
+  min-height: 32px;
+  margin: 4px 1px 3px 9px;
+  color: #777;
+  font-size: 12px;
+  font-weight: 520;
+}
+
+:root[data-theme='codex'] .thread-nav .rail-caption > .menu {
+  margin-left: auto;
+}
+
+:root[data-theme='codex'] .thread-nav .rail-caption .menu-toggle,
+:root[data-theme='codex'] .thread-nav .rail-caption > .tool {
+  display: inline-grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  min-height: 27px;
+  border-radius: 6px;
+  color: #777;
+}
+
+:root[data-theme='codex'] .thread-nav .rail-caption :is(.menu-toggle, .tool):hover {
+  color: #333;
+  background: #e8e8e9;
+}
+
+:root[data-theme='codex'] .thread-nav .thread-space {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 9px;
+  border-radius: 7px;
+  color: #444;
+  font-size: 13px;
+  font-weight: 510;
+  text-align: left;
+}
+
+:root[data-theme='codex'] .thread-nav .thread-space:hover,
+:root[data-theme='codex'] .thread-nav .thread-link:hover {
+  background: #eaeaec;
+}
+
+:root[data-theme='codex'] .thread-nav .rail-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 2px 0 6px;
+  scrollbar-width: thin;
+}
+
+:root[data-theme='codex'] .thread-nav .thread-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 8px 0 24px;
+  border-radius: 7px;
+  color: #4b4b4b;
+  font-size: 12px;
+  font-weight: 440;
+  text-align: left;
+}
+
+:root[data-theme='codex'] .thread-nav .thread-link.active {
+  color: #2f2f2f;
+  background: #e6e6e8;
+  box-shadow: none;
+  font-weight: 550;
+}
+
+:root[data-theme='codex'] .thread-nav .thread-link time {
+  flex: none;
+  margin-left: auto;
+  color: #888;
+  font-size: 11px;
+}
+
+:root[data-theme='codex'] .thread-nav .cx-settings {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 9px;
+  flex: none;
+  width: 100%;
+  height: 40px;
+  min-height: 40px;
+  margin-top: auto;
+  padding: 0 9px;
+  border-top: 1px solid #e8e8e9;
+  color: #555;
+  font-size: 13px;
+  text-align: left;
+}
+
+:root[data-theme='codex'] .thread-nav .cx-settings:hover {
+  color: #222;
+  background: #ececee;
+}
+
+:root[data-theme='codex'] .modal.thread-view[data-open].cx-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:root[data-theme='codex'] .thread-view.cx-collapsed .thread-nav {
+  display: none;
+}
+
+:root[data-theme='codex'] .thread-view .modal-box {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  padding: 0 0 max(env(safe-area-inset-bottom), 12px);
+  overflow: hidden;
+  background: #fff;
+}
+
+:root[data-theme='codex'] .thread-view .modal-heading {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: none;
+  height: 46px;
+  min-height: 46px;
+  margin: 0;
+  padding: 0 24px;
+  border-bottom: 1px solid #ededed;
+  background: #fff;
+}
+
+:root[data-theme='codex'] .thread-view .modal-heading > .icon-button {
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  margin: 0 0 0 4px;
+  color: #777;
+}
+
+:root[data-theme='codex'] .thread-view .thread-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+:root[data-theme='codex'] .thread-view .thread-title h2 {
+  overflow: hidden;
+  color: #343434;
+  font-size: 13px;
+  font-weight: 530;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:root[data-theme='codex'] .thread-view .thread-title > span {
+  display: none;
+}
+
+:root[data-theme='codex'] .thread-view .chat-tools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+
+:root[data-theme='codex'] .thread-view .chat-tools .chat-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 8px;
+  border: 1px solid #e6e6e6;
+  border-radius: 8px;
+  color: #555;
+  background: #fff;
+  font-size: 12px;
+}
+
+:root[data-theme='codex'] .thread-view .chat-tools .chat-action:hover {
+  background: #f6f6f6;
+}
+
+:root[data-theme='codex'] .thread-view :is(.thread-header-theme, .modal-heading > .theme-picker) {
+  position: relative;
+  z-index: 40;
+  flex: none;
+}
+
+:root[data-theme='codex'] .thread-view .thread-header-theme .menu,
+:root[data-theme='codex'] .thread-view .modal-heading > .theme-picker .menu {
+  position: relative;
+}
+
+:root[data-theme='codex'] .thread-view :is(.thread-header-theme, .modal-heading > .theme-picker) .menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 8px;
+}
+
+:root[data-theme='codex'] .thread-view :is(.thread-header-theme, .modal-heading > .theme-picker) .popover {
+  position: absolute;
+  z-index: 80;
+  top: calc(100% + 5px);
+  right: 0;
+  left: auto;
+  min-width: 190px;
+  max-width: min(280px, calc(100vw - 24px));
+  box-shadow: 0 8px 28px #0000001c;
+}
+
+:root[data-theme='codex'] .thread-view .nav-expand {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  border-radius: 7px;
+}
+
+:root[data-theme='codex'] .thread-view .mobile-mark {
+  flex: none;
+}
+
+:root[data-theme='codex'] .thread-view .conversation {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 26px max(24px, (100% - 744px) / 2) 20px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+:root[data-theme='codex'] .thread-view .conversation .full {
+  align-items: flex-end;
+  margin: 0;
+}
+
+:root[data-theme='codex'] .thread-view .conversation .full > .post-head {
+  justify-content: flex-end;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+}
+
+:root[data-theme='codex'] .thread-view .conversation .full > .content,
+:root[data-theme='codex'] .thread-view .conversation .reply[data-mine='true'] > .content {
+  max-width: min(84%, 610px);
+  width: fit-content;
+  margin: 5px 0 0;
+  padding: 10px 15px;
+  border-radius: 18px;
+  color: #292929;
+  background: #f1f1f2;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+:root[data-theme='codex'] .thread-view .conversation h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 22px;
+  padding: 0;
+  border: 0;
+  color: #777;
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 18px;
+}
+
+:root[data-theme='codex'] .thread-view .conversation h3::before,
+:root[data-theme='codex'] .thread-view .conversation h3::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: #ececec;
+}
+
+:root[data-theme='codex'] .thread-view .reply {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 17px;
+}
+
+:root[data-theme='codex'] .thread-view .reply[data-mine='true'] {
+  align-items: flex-end;
+}
+
+:root[data-theme='codex'] .thread-view .reply > .post-head {
+  justify-content: flex-start;
+  width: min(84%, 610px);
+  margin: 0;
+}
+
+:root[data-theme='codex'] .thread-view .reply[data-mine='true'] > .post-head {
+  justify-content: flex-end;
+}
+
+:root[data-theme='codex'] .thread-view .reply > .content {
+  width: fit-content;
+  max-width: min(84%, 610px);
+  margin: 4px 0 0;
+  padding: 4px 0;
+  border: 0;
+  color: #333;
+  background: transparent;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+:root[data-theme='codex'] .thread-view .reply[data-mine='true'] > .content {
+  background: #f1f1f2;
+}
+
+:root[data-theme='codex'] .thread-view .writer-name {
+  color: #777;
+  font-size: 11px;
+  font-weight: 480;
+  line-height: 1.35;
+}
+
+:root[data-theme='codex'] .thread-view .writer .stamp {
+  margin-top: 1px;
+  color: #999;
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+:root[data-theme='codex'] .thread-view .reply-tools,
+:root[data-theme='codex'] .thread-view .reply .emoji-chips {
+  margin: 2px 0 0;
+}
+
+:root[data-theme='codex'] .thread-view .reply-tools {
+  gap: 2px;
+}
+
+:root[data-theme='codex'] .thread-view .reply-tools :is(.menu-toggle, .icon-button) {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  border-radius: 7px;
+  color: #828282;
+}
+
+:root[data-theme='codex'] .thread-view .reply-tools :is(.menu-toggle, .icon-button):hover {
+  color: #353535;
+  background: #f0f0f0;
+}
+
+:root[data-theme='codex'] .thread-view .reply-tools .menu-toggle svg {
+  width: 16px;
+  height: 16px;
+}
+
+:root[data-theme='codex'] .thread-view .comment-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: 2px 8px;
+  box-sizing: border-box;
+  flex: none;
+  width: min(744px, calc(100% - 36px));
+  height: 98px;
+  min-height: 98px;
+  margin: 0 auto;
+  padding: 7px 10px 7px 15px;
+  border: 1px solid #dedede;
+  border-radius: 21px;
+  background: #fff;
+  box-shadow: 0 2px 10px #0000000b;
+}
+
+:root[data-theme='codex'] .thread-view .comment-form:focus-within {
+  border-color: #bdbdbd;
+}
+
+:root[data-theme='codex'] .thread-view .comment-form textarea {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 4px 1px 2px;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  box-shadow: none;
+  color: #323232;
+  background: transparent;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+:root[data-theme='codex'] .thread-view .comment-form textarea::placeholder {
+  color: #999;
+  opacity: 1;
+}
+
+:root[data-theme='codex'] .thread-view .comment-form textarea:focus-visible {
+  outline: 0;
+}
+
+:root[data-theme='codex'] .thread-view .comment-form .codex-tools {
+  grid-column: 1;
+  grid-row: 2;
+  min-height: 34px;
+  overflow: visible;
+}
+
+:root[data-theme='codex'] .thread-view .comment-form > .primary {
+  grid-column: 2;
+  grid-row: 2;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  max-width: none;
+  padding: 0;
+  border-radius: 50%;
+  color: white;
+  background: #858585;
+}
+
+:root[data-theme='codex'] .thread-view .comment-form > .primary:not(:has(svg)) {
+  width: auto;
+  max-width: 7em;
+  padding-inline: 6px;
+  font-size: 12px;
+}
+
+:root[data-theme='codex'] .thread-view .comment-form > .primary:enabled:hover {
+  background: #5e5e5e;
+}
+
+:root[data-theme='codex'] .thread-view .codex-status {
+  width: min(744px, calc(100% - 36px));
+  margin: 0 auto;
+  border-radius: 0 0 16px 16px;
+}
+
+:root[data-theme='codex'] .thread-view .reply-pages {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding-block: 12px;
+}
+
+:root[data-theme='codex'] .thread-view .reply-pages button {
+  min-height: 30px;
+  padding-inline: 9px;
+  border-radius: 7px;
+  color: #666;
+  font-size: 12px;
+}
+
+:root[data-theme='codex'] .thread-view .reply-pages button:hover {
+  background: #f3f3f3;
+}
+
+:root[data-theme='codex'] .thread-view .modal-box > :is(.hint, .error, .confirm, .reply-length) {
+  flex: none;
+  margin: 4px auto;
+  width: min(744px, calc(100% - 36px));
+}
+
+/* Compact layout: keep the composer in flow so it cannot cover messages. */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme='codex'] .thread-view .reply:not(:hover, :focus-within, :last-child) .reply-tools {
+    opacity: 0.55;
+  }
+}
+
+@media (max-width: 840px) {
+  :root[data-theme='codex'] .modal.thread-view[data-open] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :root[data-theme='codex'] .thread-view .thread-nav {
+    display: none;
+  }
+
+  :root[data-theme='codex'] .thread-view .modal-heading {
+    gap: 5px;
+    padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));
+  }
+
+  :root[data-theme='codex'] .thread-view .thread-title {
+    flex: 1 1 0;
+  }
+
+  :root[data-theme='codex'] .thread-view .chat-tools {
+    display: none;
+  }
+
+  :root[data-theme='codex'] .thread-view .thread-header-theme .popover,
+  :root[data-theme='codex'] .thread-view .modal-heading > .theme-picker .popover {
+    right: 0;
+    max-width: calc(100vw - 24px);
+  }
+
+  :root[data-theme='codex'] .thread-view .conversation {
+    padding: 16px max(16px, env(safe-area-inset-left)) 12px;
+  }
+
+  :root[data-theme='codex'] .thread-view .comment-form,
+  :root[data-theme='codex'] .thread-view .codex-status {
+    width: calc(100% - max(20px, env(safe-area-inset-left)) - max(20px, env(safe-area-inset-right)));
+  }
+
+  :root[data-theme='codex'] .thread-view .comment-form {
+    height: 98px;
+    min-height: 98px;
+    padding-inline: 12px 8px;
+  }
+
+  :root[data-theme='codex'] .thread-view .conversation .full > .content,
+  :root[data-theme='codex'] .thread-view .reply > .content {
+    max-width: 92%;
+  }
+  :root[data-theme='codex'] .thread-view .conversation .full > .content,
+  :root[data-theme='codex'] .thread-view .conversation .reply[data-mine='true'] > .content {
+    padding: 9px 13px;
+  }
+
+  :root[data-theme='codex'] .thread-view .reply > .post-head {
+    width: 92%;
+  }
+}
+
+@media (max-width: 520px) {
+  :root[data-theme='codex'] .thread-view .modal-heading {
+    gap: 3px;
+  }
+
+  :root[data-theme='codex'] .thread-view .modal-heading .back-to-list,
+  :root[data-theme='codex'] .thread-view .modal-heading .nav-expand {
+    width: 28px;
+    min-width: 28px;
+  }
+
+  :root[data-theme='codex'] .thread-view .thread-title h2 {
+    font-size: 12px;
+  }
+
+  :root[data-theme='codex'] .thread-view .comment-form,
+  :root[data-theme='codex'] .thread-view .codex-status {
+    width: calc(100% - 20px);
+  }
+
+  :root[data-theme='codex'] .thread-view .codex-tools {
+    gap: 3px;
+  }
+}
+
+@media (max-height: 540px) {
+  :root[data-theme='codex'] .thread-view .conversation {
+    padding-block: 10px 8px;
+  }
+
+  :root[data-theme='codex'] .thread-view .comment-form {
+    height: 84px;
+    min-height: 84px;
+    grid-template-rows: minmax(0, 1fr) 30px;
+    padding-block: 4px;
+  }
+
+  :root[data-theme='codex'] .thread-view .comment-form .codex-tools,
+  :root[data-theme='codex'] .thread-view .comment-form > .primary {
+    min-height: 30px;
+    height: 30px;
+  }
+
+  :root[data-theme='codex'] .thread-view .comment-form > .primary {
+    width: 30px;
+    min-width: 30px;
+  }
+}

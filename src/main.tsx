@@ -28,6 +28,9 @@ import './workspace.css'
 import './surfaces.css'
 import { ThemeProvider, SpaceArt, useConfluence } from './Appearance'
 import './themes.css'
+import './workspace-views.css'
+import './codex-thread.css'
+import './wiki-thread.css'
 
 const CommunityApp = lazy(() => import('./CommunityApp'))
 type Session = { profile: Profile; firstInvite?: boolean; offer?: string; entered?: number }

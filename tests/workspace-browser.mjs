@@ -178,6 +178,17 @@ async function exercise(mobile) {
     assert.ok(width > 31, 'community switch must remain legible at 320px')
   }
   await inspect(page, device + '-feed')
+  if (wiki) {
+    phase = device + ' moving from the article to page comments'
+    await activate('页面评论')
+    assert.ok(
+      await page
+        .locator('#discussion')
+        .evaluate((el) => el === document.activeElement && el.getBoundingClientRect().top < innerHeight),
+    )
+    await inspect(page, device + '-comments')
+    await page.evaluate(() => window.scrollTo(0, 0))
+  }
 
   phase = device + ' thread shortcut'
   if (mobile) await activate('展开侧栏')

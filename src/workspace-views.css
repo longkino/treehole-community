@@ -1,0 +1,925 @@
+/* Workspace frames use the same navigation, focus and account components as
+   the compact view. Keep tab order aligned with the visible navigation. */
+.workspace .topbar nav .side-action {
+  display: none;
+}
+.workspace .rail-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.workspace .rail-caption .tool {
+  height: 23px;
+  width: 23px;
+}
+.view-heading,
+.wiki-comments-title,
+.cx-baseline,
+.cx-baseline > *,
+.wiki-location,
+.wiki-page-tools,
+.wiki-byline,
+.wiki-byline > *,
+.wiki-content-title,
+.wiki-filter,
+.wiki-paper h1,
+.wiki-panel-space,
+.space-sigil,
+.wiki-parent,
+.wiki-paper-icon {
+  display: flex;
+  align-items: center;
+}
+.view-heading,
+.wiki-comments-title {
+  justify-content: space-between;
+  margin: 16px 0 12px;
+}
+.view-heading h1 {
+  font-size: 23px;
+  font-weight: 590;
+}
+.workspace .feed:focus,
+.wiki-paper h1:focus {
+  outline: none;
+}
+.workspace .feed,
+.wiki-paper :is(h1, h2) {
+  scroll-margin-top: 70px;
+}
+@media (max-width: 840px) {
+  .workspace .feed,
+  .wiki-paper :is(h1, h2) {
+    scroll-margin-top: 118px;
+  }
+}
+
+/* New chat and the project rail */
+:root[data-theme='codex'] {
+  .workspace {
+    --bar: 46px;
+    --measure: 730px;
+  }
+  .workspace.expanded {
+    --rail: clamp(235px, 22vw, 300px);
+  }
+  .workspace:not(.welcome) .page {
+    padding-bottom: 54px;
+  }
+  .workspace .rail,
+  .rail-dialog {
+    background: linear-gradient(145deg, #e9eff8 0%, #f2f3f5 38%, #ebeff6 70%, #e3ebf9);
+    border-color: #0001;
+  }
+  .workspace .rail-content,
+  .rail-dialog .rail-content {
+    font-size: 13px;
+  }
+  .workspace .rail-head {
+    justify-content: flex-start;
+    gap: 3px;
+  }
+  .workspace .rail-head .rail-brand {
+    font-size: 13px;
+    font-weight: 500;
+    margin-left: 4px;
+  }
+  .rail-scroll,
+  .rail-bottom {
+    padding-inline: 8px;
+  }
+  .rail-link,
+  .rail-content nav button,
+  .folder {
+    margin: 0;
+    padding: 5px 9px;
+    gap: 9px;
+    min-height: 31px;
+    line-height: 20px;
+    font-weight: 422;
+    border-radius: 7px;
+  }
+  .rail-content :is(.rail-link, nav button, .folder) svg {
+    height: 15px;
+    width: 15px;
+    stroke-width: 1.75;
+    flex: none;
+  }
+  .rail-content .rail-caption {
+    font-size: 12px;
+    font-weight: 440;
+    margin: 16px 8px 5px;
+    color: #76797e;
+  }
+  .workspace .thread-link time {
+    font-size: 11.5px;
+    color: #81858b;
+  }
+  .rail-content nav button.active,
+  .rail-content .rail-link.active {
+    background: #0000000c;
+  }
+  .rail-content .rail-files .rail-link:before {
+    display: none;
+  }
+  .workspace .rail-bottom {
+    font-size: 13px;
+  }
+  .workspace .rail-bottom .hint {
+    font-size: 11px;
+  }
+  .workspace .top-inner {
+    font-size: 13px;
+  }
+  .workspace .top-inner .menu-toggle {
+    font-size: 13px;
+  }
+  .workspace .top-inner .tool {
+    color: #606369;
+  }
+  .workspace .top-inner .tool > svg {
+    height: 16px;
+    width: 16px;
+  }
+  .workspace .top-inner .install-tool {
+    height: 28px;
+    border-radius: 7px;
+    font-size: 12px;
+  }
+  .workspace .page.cx-start {
+    margin-top: 0;
+  }
+  .cx-landing {
+    padding-top: clamp(54px, calc(50svh - 162px), 305px);
+    margin: 0 auto 11px;
+  }
+  .cx-landing h1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.28em;
+    font-size: clamp(22px, 2.1vw, 27px);
+    font-weight: 555;
+    letter-spacing: -0.032em;
+    line-height: 1.35;
+    white-space: nowrap;
+    margin: 0 0 23px;
+  }
+  .cx-compose {
+    background: linear-gradient(white 60%, #f5f5f5 60%);
+    border-radius: 20px;
+  }
+  .cx-compose .write-prompt.prompt {
+    width: 100%;
+    box-shadow:
+      0 4px 16px #0000000a,
+      0 1px 3px #00000004;
+    padding: 13px 9px 8px 12px;
+    height: 98px;
+    min-height: 98px;
+    border-radius: 20px;
+    gap: 0;
+    text-align: left;
+  }
+  .cx-compose .write-placeholder {
+    font-size: 13px;
+    color: #909398;
+    line-height: 19px;
+    font-weight: 410;
+    margin: 0;
+  }
+  .cx-compose .prompt-tools {
+    white-space: nowrap;
+    width: 100%;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 425;
+    color: #74777a;
+  }
+  .cx-compose .prompt-tools > svg:first-child {
+    margin-right: 10px;
+  }
+  .cx-scope {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .cx-compose .prompt-tools > .send {
+    width: 28px;
+    height: 28px;
+    min-height: 28px;
+    margin-left: 6px;
+    background: #85878a;
+  }
+  .cx-compose .write-prompt:hover .send {
+    background: #27282a;
+  }
+  .cx-baseline {
+    padding: 4px 14px;
+    gap: 21px;
+    min-height: 42px;
+    font-size: 12px;
+    color: #6e7176;
+  }
+  .cx-baseline > * {
+    gap: 7px;
+    white-space: nowrap;
+    line-height: 24px;
+  }
+  .cx-baseline button {
+    min-width: 0;
+    max-width: 45%;
+  }
+  .cx-baseline svg {
+    flex: none;
+  }
+  .cx-baseline button:hover {
+    color: #171717;
+  }
+  .cx-start .filters {
+    padding: 0;
+    gap: 6px;
+  }
+  .cx-start .filters .pills button {
+    font-weight: 430;
+    color: #74777a;
+    font-size: 12px;
+    min-height: 28px;
+    padding-inline: 9px;
+    border-radius: 7px;
+  }
+  .cx-start .filters .pills button[aria-pressed='true'] {
+    color: #1f2226;
+    background: #f3f3f4;
+  }
+  .cx-start .feed-refresh,
+  .cx-start .sort .menu-toggle {
+    font-size: 12px;
+    color: #777;
+  }
+  .workspace .feed .posts .post.card {
+    padding-block: 11px 8px;
+    padding-left: 27px;
+    gap: 1px 8px;
+    border-color: #efefef;
+  }
+  .workspace .posts .post .open-session {
+    top: 8px;
+    width: 23px;
+    color: #808284;
+  }
+  .workspace .posts .post .content {
+    font-size: 14px;
+    line-height: 22px;
+    font-weight: 445;
+    color: #35383b;
+  }
+  .workspace .posts .post .post-head {
+    min-height: 20px;
+  }
+  .workspace .posts .post .more .menu-toggle {
+    min-height: 20px;
+    height: 20px;
+  }
+  .workspace .posts .post .more .menu-toggle svg {
+    height: 15px;
+  }
+  .workspace .posts .post :is(.writer-name, .stamp) {
+    font-size: 11.5px;
+    color: #787b80;
+    font-weight: 410;
+  }
+  .workspace .posts .post .writer-name .tag {
+    font-size: 11px;
+    background: #f6f6f6;
+    font-weight: 410;
+  }
+  .workspace .posts .post .post-actions {
+    color: #73767b;
+    gap: 10px;
+  }
+  .workspace .posts .post .post-actions button {
+    min-height: 30px;
+  }
+  .workspace .posts .post .post-actions svg {
+    width: 15px;
+    height: 15px;
+  }
+  .workspace .feed-end {
+    font-size: 12px;
+    color: #85878a;
+  }
+  @media (max-width: 840px) {
+    .workspace {
+      --bar: 50px;
+    }
+    .cx-landing {
+      padding-top: clamp(24px, 9svh, 78px);
+    }
+    .workspace .top-inner .tool > svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+  @media (max-width: 660px) {
+    .cx-start .filters .pills button {
+      padding-inline: 0;
+      min-height: 38px;
+    }
+    .workspace .feed .posts .post.card {
+      padding: 13px 0 7px;
+      gap: 4px;
+    }
+    .workspace .posts .post .content {
+      font-size: 15px;
+    }
+    .workspace .posts .post .post-actions {
+      gap: 20px;
+    }
+    .workspace .posts .post .more .menu-toggle {
+      height: 30px;
+      width: 38px;
+      margin-right: 0;
+    }
+    .workspace .posts .post .post-actions button {
+      min-height: 36px;
+    }
+    .workspace .posts .post .post-actions svg {
+      height: 17px;
+      width: 17px;
+    }
+    .cx-landing h1 {
+      font-size: 21px;
+      margin-bottom: 15px;
+    }
+    .cx-baseline {
+      gap: 12px;
+    }
+    .cx-baseline > *:last-child {
+      display: none;
+    }
+    .cx-compose .prompt-tools > .send {
+      width: 33px;
+      height: 33px;
+    }
+    .cx-compose .write-placeholder {
+      font-size: 15px;
+    }
+  }
+  @media (max-width: 380px) {
+    .cx-compose .prompt-tools {
+      gap: 4px;
+    }
+    .cx-compose .prompt-tools > svg:first-child {
+      margin-right: 4px;
+    }
+    .cx-scope {
+      font-size: 0;
+      gap: 0;
+    }
+  }
+}
+
+/* Confluence global navigation and the page reading surface */
+:root[data-theme='confluence'] {
+  --ink: #292a2e;
+  --muted: #505258;
+  --line: #d8dadd;
+  --primary: #1868db;
+  --accent-ink: #1558bc;
+  --tint: #e9f2ff;
+  .workspace {
+    --bar: 48px;
+    --measure: 760px;
+  }
+  .workspace.expanded {
+    --rail: clamp(240px, 23vw, 320px);
+  }
+  .workspace .top-inner {
+    gap: 4px;
+    padding-inline: 12px 15px;
+  }
+  .workspace .wiki-brand,
+  .wiki-panel-bar .wiki-brand {
+    font-size: 15px;
+    letter-spacing: -0.015em;
+    font-weight: 625;
+    gap: 6px;
+    margin: 0 12px 0 8px;
+    color: #292a2e;
+  }
+  .wiki-switch .communities .menu-toggle {
+    padding: 0;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+  }
+  .wiki-switch .communities .menu-toggle .truncate {
+    display: none;
+  }
+  .wiki-switch .communities .menu-toggle svg:first-child {
+    display: block;
+    stroke-width: 2;
+  }
+  .workspace .top-inner:not(.searching) > .search {
+    width: min(39vw, 590px);
+    height: 32px;
+    border-color: var(--line);
+    border-radius: 4px;
+    margin-right: 4px;
+  }
+  .workspace .top-inner > .search:focus-within {
+    border-color: var(--primary);
+  }
+  .workspace .top-inner .wiki-create {
+    height: 32px;
+    min-height: 32px;
+  }
+  .workspace .top-inner .right-tools {
+    gap: 4px;
+  }
+  .workspace .top-inner .install-tool {
+    width: 32px;
+    border: none;
+    background: transparent;
+    padding: 0;
+  }
+  .workspace .top-inner .install-tool span {
+    display: none;
+  }
+  .workspace .top-inner .profile .initials {
+    width: 25px !important;
+    height: 25px !important;
+    font-size: 12px !important;
+  }
+  .workspace .rail,
+  .rail-dialog {
+    background: white;
+  }
+  .workspace .rail-scroll {
+    padding-inline: 12px;
+  }
+  .workspace .rail-content {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .workspace .rail-content nav {
+    display: flex;
+    flex-direction: column;
+  }
+  .rail-content nav button,
+  .rail-link {
+    border-radius: 4px;
+    color: var(--muted);
+    padding: 5px 9px;
+    line-height: 22px;
+    font-size: 14px;
+    margin: 0;
+    min-height: 32px;
+    gap: 8px;
+    font-weight: 465;
+  }
+  .rail-content nav button > svg:last-child:not(:first-child) {
+    margin-left: auto;
+  }
+  .rail-content nav .wiki-recent {
+    order: 2;
+  }
+  .rail-content nav button[aria-label='我的收藏'] {
+    order: 3;
+  }
+  .rail-content nav .wiki-spaces {
+    order: 4;
+  }
+  .rail-content nav button[aria-label='摸鱼游戏'] {
+    order: 5;
+  }
+  .rail-content nav .wiki-more {
+    order: 6;
+    margin-top: 8px;
+  }
+  .rail-link > svg,
+  .wiki-filter svg,
+  .wiki-location svg,
+  .wiki-paper h1 svg {
+    flex: none;
+  }
+  .wiki-panel-space {
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    gap: 7px;
+    font-weight: 570;
+    padding: 13px 8px 10px;
+    margin-top: 12px;
+    color: #393b40;
+  }
+  .wiki-panel-space .lucide-ellipsis {
+    margin-left: auto;
+  }
+  .space-sigil,
+  .wiki-paper-icon {
+    border-radius: 5px;
+    background: #ffebe6;
+    color: #c9372c;
+    width: 22px;
+    height: 22px;
+    justify-content: center;
+    flex: none;
+  }
+  .wiki-content-title .rail-link {
+    flex: 1;
+  }
+  .wiki-content-title .rail-link > svg:last-child {
+    margin-left: auto;
+  }
+  .wiki-outline .wiki-filter {
+    margin: 9px 2px 8px 12px;
+  }
+  .wiki-filter {
+    color: var(--muted);
+    padding: 5px 8px;
+    gap: 7px;
+    height: 32px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-size: 14px;
+    min-width: 0;
+    background: white;
+    font-weight: 400;
+  }
+  .wiki-filter:focus-within {
+    box-shadow: 0 0 0 1px var(--primary);
+    border-color: var(--primary);
+  }
+  .wiki-filter input {
+    border: 0;
+    background: transparent;
+    outline: 0;
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    padding: 0;
+    font-size: inherit;
+  }
+  .wiki-outline .rail-link.active {
+    padding-left: 19px;
+    box-shadow: inset 2px 0 var(--primary);
+    background: #e9f2ff;
+  }
+  .wiki-outline .rail-link.wiki-child {
+    padding-left: 43px;
+    font-weight: 425;
+  }
+  .wiki-outline .hint {
+    margin: 12px;
+  }
+  .workspace .rail-caption {
+    margin: 12px 8px 6px;
+  }
+  .workspace .rail-content .thread-link {
+    font-weight: 410;
+    font-size: 13px;
+  }
+  .workspace .rail-bottom {
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+  }
+  .workspace .page.wiki-reading {
+    margin-top: 0;
+  }
+  .wiki-location {
+    height: 56px;
+    display: flex;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .workspace.expanded .wiki-location {
+    width: calc(100vw - var(--rail) - 64px);
+    max-width: none;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .wiki-location .wiki-parent {
+    max-width: 36%;
+    min-width: 0;
+    color: var(--muted);
+  }
+  .wiki-location .wiki-parent:hover {
+    color: var(--accent-ink);
+    text-decoration: underline;
+  }
+  .wiki-page-tools {
+    margin-left: auto;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .wiki-page-tools .menu-toggle,
+  .wiki-page-tools .tool {
+    height: 32px;
+    width: 32px;
+    border-radius: 4px;
+    color: #505258;
+  }
+  .wiki-page-tools .menu-toggle:hover {
+    background: #f1f2f4;
+  }
+  .wiki-page-tools .button.wiki-share {
+    font-size: 14px;
+    font-weight: 500;
+    min-height: 32px;
+    height: 32px;
+    border: 1px solid var(--line);
+    padding-inline: 10px;
+  }
+  .wiki-page-tools .popover {
+    width: 176px;
+  }
+  .wiki-paper {
+    margin: 55px auto 0;
+    width: 100%;
+    max-width: 760px;
+    min-width: 0;
+  }
+  .wiki-paper h1 {
+    gap: 11px;
+    line-height: 1.32;
+    letter-spacing: -0.025em;
+    font-size: 28px;
+    text-wrap: balance;
+    font-weight: 610;
+    overflow-wrap: anywhere;
+  }
+  .wiki-paper-icon {
+    background: #f1f2f4;
+    color: #505258;
+    border-radius: 7px;
+    width: 38px;
+    height: 38px;
+  }
+  .wiki-byline {
+    font-size: 12px;
+    gap: 7px 16px;
+    flex-wrap: wrap;
+    line-height: 20px;
+    margin: 24px 0 32px;
+    color: var(--muted);
+  }
+  .wiki-byline > * {
+    gap: 5px;
+  }
+  .wiki-byline button:hover {
+    color: var(--accent-ink);
+  }
+  .wiki-dock {
+    position: fixed;
+    bottom: 28px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    background: white;
+    border: 1px solid #091e4215;
+    box-shadow: 0 1px 3px #091e4226;
+    border-radius: 12px;
+    padding: 5px;
+    z-index: 3;
+  }
+  .wiki-dock .tool {
+    height: 38px;
+    width: 36px;
+    position: relative;
+  }
+  .wiki-dock i {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    top: 8px;
+    right: 7px;
+    border: 1px solid white;
+    border-radius: 50%;
+    background: #1868db;
+  }
+  .wiki-comments-title {
+    justify-content: flex-start;
+    gap: 9px;
+    margin: 40px 0 8px;
+    border-top: 1px solid var(--line);
+    padding-top: 22px;
+    font-size: 14px;
+  }
+  .wiki-comments-title h2 {
+    font-size: 15px;
+    font-weight: 560;
+  }
+  .wiki-comments-title button {
+    color: var(--accent-ink);
+    font-size: 13px;
+    margin-left: auto;
+    padding: 7px 6px;
+  }
+  .wiki-reading .filters {
+    border: 0;
+  }
+  .wiki-reading .filters .pills button {
+    font-size: 13px;
+    min-height: 32px;
+    padding: 3px 9px;
+  }
+  .wiki-reading .feed .posts .post.card {
+    padding: 21px 0 12px;
+    border-bottom: 1px solid #e9eaec;
+  }
+  .wiki-reading .posts .post > .open-session {
+    display: none;
+  }
+  .wiki-reading .post .writer .initials {
+    height: 32px !important;
+    width: 32px !important;
+    font-size: 14px !important;
+  }
+  .wiki-reading .post .writer {
+    gap: 13px;
+  }
+  .wiki-reading .post .writer > div {
+    display: block;
+  }
+  .wiki-reading .post .writer-name {
+    font-size: 14px;
+    font-weight: 595;
+    color: var(--ink);
+  }
+  .wiki-reading .post .writer .stamp {
+    font-size: 12px;
+  }
+  .wiki-reading .posts .post > .content {
+    order: 0;
+    margin: 6px 0 2px 45px;
+    font-size: 14px;
+    font-weight: 420;
+    color: var(--ink);
+    line-height: 22px;
+  }
+  .wiki-reading .posts .post > .content:hover {
+    color: #1558bc;
+  }
+  .wiki-reading .post .post-actions,
+  .wiki-reading .post .emoji-chips {
+    margin-left: 45px;
+    gap: 16px;
+  }
+  .wiki-reading .post .post-actions > button {
+    font-size: 12px;
+    font-weight: 430;
+  }
+  .wiki-reading .post .post-actions > button:last-child {
+    margin-left: 0;
+  }
+  @media (max-width: 1230px) {
+    .wiki-dock {
+      display: none;
+    }
+  }
+  @media (max-width: 1030px) {
+    .workspace .wiki-brand span {
+      display: inline;
+    }
+  }
+  @media (max-width: 890px) {
+    .workspace .top-inner .wiki-create {
+      position: static;
+      height: 32px;
+      min-height: 32px;
+      box-shadow: none;
+      border-radius: 4px;
+      padding-inline: 10px;
+    }
+    .workspace .top-inner .search-mobile {
+      margin-left: auto;
+    }
+    .wiki-paper {
+      margin-top: 32px;
+    }
+  }
+  @media (max-width: 700px) {
+    .wiki-location {
+      height: 45px;
+      font-size: 13px;
+      gap: 6px;
+    }
+    .wiki-paper {
+      margin-top: 22px;
+    }
+    .wiki-paper h1 {
+      font-size: 23px;
+    }
+    .wiki-paper-icon {
+      width: 32px;
+      height: 32px;
+    }
+    .wiki-paper-icon svg {
+      width: 20px;
+    }
+    .wiki-byline {
+      margin: 17px 0 23px;
+      gap: 7px 12px;
+    }
+    .wiki-reading .filters .pills button {
+      font-size: 12px;
+      padding: 0;
+      min-height: 38px;
+    }
+    .workspace .wiki-brand span {
+      display: none;
+    }
+    .workspace .top-inner .wiki-brand {
+      margin-inline: 2px;
+    }
+    .workspace .top-inner .wiki-create {
+      font-size: 0;
+      gap: 0;
+      padding: 0;
+      width: 34px;
+      justify-content: center;
+    }
+    .workspace .top-inner .theme-mark {
+      width: 21px;
+      height: 21px;
+    }
+    .workspace .top-inner .communities .menu-toggle {
+      height: 37px;
+      width: 35px;
+    }
+    .wiki-location .wiki-page-tools {
+      gap: 0;
+    }
+    .wiki-location .wiki-page-tools .button.wiki-share {
+      font-size: 0;
+      gap: 0;
+      width: 34px;
+      padding: 0;
+    }
+    .wiki-filter {
+      font-size: 16px;
+    }
+    .workspace .top-inner .panel-toggle {
+      flex-shrink: 0;
+    }
+  }
+  @media (max-width: 440px) {
+    .workspace .top-inner {
+      padding-inline: 6px;
+      gap: 1px;
+    }
+    .workspace .top-inner .right-tools {
+      gap: 1px;
+      margin-left: 0;
+    }
+    .workspace.welcome .top-inner .right-tools {
+      margin-left: auto;
+    }
+    .workspace .top-inner button:is(.search-mobile, .terminal-toggle, .panel-toggle) {
+      width: 35px;
+    }
+
+    .workspace .top-inner .wiki-switch {
+      min-width: 44px;
+      flex: 1;
+    }
+    .workspace .top-inner .wiki-switch .communities {
+      width: 100%;
+      max-width: 100%;
+    }
+    .workspace .top-inner .wiki-switch .communities .menu-toggle {
+      max-width: 100%;
+      width: 100%;
+      justify-content: flex-start;
+      padding: 0 2px;
+    }
+    .workspace .top-inner .wiki-switch .communities .menu-toggle .truncate {
+      display: block;
+      min-width: 38px;
+      font-size: 13px;
+      max-width: 100%;
+    }
+    .wiki-switch .communities .menu-toggle svg:first-child {
+      display: none;
+    }
+    .wiki-byline {
+      font-size: 11.5px;
+    }
+    .wiki-reading .post .post-actions {
+      gap: 9px;
+    }
+    .wiki-reading .posts .post > .content,
+    .wiki-reading .post .post-actions,
+    .wiki-reading .post .emoji-chips {
+      margin-left: 37px;
+    }
+    .wiki-reading .post .writer {
+      gap: 7px;
+    }
+  }
+}

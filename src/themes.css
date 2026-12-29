@@ -456,16 +456,6 @@
   .thread-view .full > .post-actions > button:last-child {
     margin: 0;
   }
-  .thread-view .full > .content,
-  .thread-view .reply[data-mine='true'] > .content {
-    max-width: 84%;
-    width: fit-content;
-    border-radius: 20px;
-    background: #f3f3f3;
-    color: #171717;
-    padding: 11px 17px;
-    margin: 5px 0 0;
-  }
   .thread-view .reply[data-mine='true'] .emoji-chips {
     justify-content: flex-end;
   }
@@ -475,83 +465,6 @@
   }
   .thread-view .reply + .reply {
     margin-top: 22px;
-  }
-  .thread-view .conversation h3 {
-    font-size: 12px;
-    font-weight: 450;
-    line-height: 18px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    color: var(--muted);
-    border: 0;
-    padding: 0;
-    margin: 16px 0 26px;
-  }
-  .thread-view .conversation h3::before,
-  .thread-view .conversation h3::after {
-    content: '';
-    height: 1px;
-    flex: 1;
-    background: var(--line);
-  }
-  .thread-view .comment-form {
-    padding: 13px 12px 11px 17px;
-    border: 1px solid #d8d8d8;
-    border-radius: 23px;
-    box-shadow: 0 2px 9px #0000000b;
-    align-items: flex-end;
-  }
-  .thread-view .comment-form:focus-within {
-    border-color: #aaa;
-  }
-  .thread-view .comment-form textarea {
-    border: 0;
-    box-shadow: none;
-    padding: 1px 1px 5px;
-    line-height: 1.55;
-  }
-  .thread-view .comment-form {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4px 12px;
-  }
-  .thread-view .comment-form textarea {
-    width: 100%;
-    grid-column: 1/-1;
-  }
-  .thread-view .compose-context {
-    display: flex;
-    gap: 7px;
-    align-items: center;
-    min-width: 0;
-    color: var(--muted);
-    font-size: 13px;
-  }
-  .compose-context svg {
-    flex: none;
-  }
-  .key-tip {
-    margin-left: auto;
-    font-size: 12px;
-    white-space: nowrap;
-  }
-  @media (max-width: 610px) {
-    .key-tip {
-      display: none;
-    }
-  }
-  .thread-view .comment-form button:not(:has(svg)) {
-    max-width: 7em;
-    padding-inline: 4px;
-  }
-  .thread-view .comment-form .primary:has(svg) {
-    min-height: 34px;
-    height: 34px;
-    width: 34px;
-    min-width: 34px;
-    padding: 0;
-    border-radius: 50%;
   }
   @media (max-width: 660px) {
     .posts .post.card {
@@ -568,11 +481,6 @@
     }
     .posts .post .text-action {
       align-self: flex-start;
-    }
-    .thread-view .full > .content,
-    .thread-view .reply[data-mine='true'] > .content {
-      max-width: 92%;
-      padding: 9px 14px;
     }
   }
 }
@@ -853,73 +761,10 @@
     border-bottom: 1px solid var(--line);
     background: white;
   }
-  .thread-actions .page-search {
-    background: white;
-    border: 1px solid #b3b9c4;
-    border-radius: 4px;
-    margin-top: 6px;
-  }
-  .thread-nav .thread-space {
-    padding-top: 20px;
-  }
   .thread-view .full .writer-name,
   .thread-view .reply .writer-name {
     font-weight: 610;
     font-size: 14px;
-  }
-  .thread-view .full {
-    display: flex;
-    flex-direction: column;
-  }
-  .thread-view .full > .content[role='heading'] {
-    order: -1;
-    margin: 0 0 18px;
-    font-size: clamp(21px, 2vw, 28px);
-    font-weight: 640;
-    line-height: 1.4;
-    letter-spacing: -0.02em;
-  }
-  .thread-view .full > .content {
-    font-size: 17px;
-    line-height: 1.8;
-    margin: 19px 0;
-  }
-  .thread-view .full > .post-actions {
-    margin-top: 16px;
-    gap: 21px;
-  }
-  .thread-view .conversation h3 {
-    font-size: 18px;
-    margin-block: 22px;
-    padding-top: 24px;
-  }
-  .thread-view .reply > .content,
-  .thread-view .reply-tools,
-  .thread-view .reply .emoji-chips {
-    margin-left: 44px;
-  }
-  .thread-view .reply > .content {
-    margin-top: 0;
-    font-size: 15px;
-    line-height: 1.6;
-  }
-  .thread-view .reply + .reply {
-    margin-top: 17px;
-  }
-  .thread-view .comment-form {
-    gap: 12px;
-    align-items: center;
-    border-top: 1px solid var(--line);
-    padding: 16px 0 0;
-  }
-  .thread-view .comment-form textarea {
-    padding: 8px 11px;
-    border-color: #8590a2;
-  }
-  .thread-view .comment-form button {
-    min-height: 36px;
-    padding: 6px 14px;
-    max-width: 6em;
   }
   .space-art {
     width: 184px;

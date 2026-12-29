@@ -1,11 +1,26 @@
+import { WikiDocument, WikiDock, WikiOutline, jumpTo } from './WikiPage'
 import { Button, TextField, Form, RetryButton, useRetrySeconds } from './controls'
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowDownWideNarrow,
-  BookOpen,
-  FileText,
-  Lock,
-  Share2,
+  LayoutGrid,
+  ChevronRight,
+  CircleUserRound,
+  Star,
+  Globe,
+  Layers,
+  Hand,
+  GitBranch,
+  Laptop,
+  FolderGit2,
+  SquarePen,
+  Pin,
+  MessageSquare,
+  MessagesSquare,
+  History,
+  Ellipsis,
+  Settings2,
+  LayoutList,
   Bookmark,
   Check,
   ChevronDown,
@@ -22,7 +37,6 @@ import {
   LockKeyhole,
   LogOut,
   MessageSquareText,
-  PenLine,
   Plus,
   RefreshCw,
   Search,
@@ -628,9 +642,18 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
           ? '你还没写过树洞'
           : '这里还很安静，写下第一条树洞吧'
   const labels = wiki
-    ? { home: '空间动态', games: '应用', saved: '已加星标', mine: '我的页面' }
-    : { home: '所有会话', games: '插件', saved: '已收藏', mine: '我的会话' }
+    ? { home: '为你推荐', games: '应用', saved: '已加星标', mine: '我的页面' }
+    : { home: '最近会话', games: '插件', saved: '已收藏', mine: '我的会话' }
   const pageTitle = labels[view]
+  const documentVisible = wiki && view === 'home' && !keyword
+  const space = membershipName(community)
+  const discuss = () => jumpTo('discussion')
+  const communityMenu = () =>
+    document.querySelector<HTMLButtonElement>('.topbar .communities .menu-toggle')?.click()
+  const home = () => {
+    if (view !== 'home' || keyword || category || sort !== 'latest') navigate('home')
+    else window.scrollTo({ top: 0, behavior: 'instant' })
+  }
   return (
     <Workspace
       searching={searchOpen}
@@ -638,7 +661,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
         <>
           {!wiki && (
             <>
-              <strong className="bar-title">{pageTitle}</strong>
+              <strong className="bar-title">{view === 'home' && !keyword ? '新对话' : pageTitle}</strong>
               <span className="crumb-slash">/</span>
             </>
           )}
@@ -647,12 +670,12 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
             description={'当前社区为' + membershipName(community)}
             label={
               <>
-                {wiki ? <BookOpen size={16} /> : <FolderClosed size={16} />}
+                {wiki ? <LayoutGrid size={17} /> : <FolderClosed size={15} />}
                 <span className="truncate">{membershipName(community)}</span>
               </>
             }
             className="communities"
-            arrow
+            arrow={!wiki}
           >
             <small>我的社区</small>
             {profile.communities.map((c) => (
@@ -698,6 +721,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
               if (view === 'games' && next) setView('home')
               if (next && next === keyword) refreshFeed()
               setKeyword(next)
+              if (next) window.scrollTo({ top: 0, behavior: 'instant' })
               find.current?.blur()
             }}
           >
@@ -800,45 +824,117 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
       }
       nav={
         <nav>
+          {!wiki && (
+            <>
+              <Button className="side-action" onClick={write}>
+                <SquarePen size={16} />
+                新对话
+              </Button>
+              <Button className="side-action" onClick={present}>
+                <Search size={16} />
+                搜索
+              </Button>
+            </>
+          )}
           {tabs.map(([id, title, Icon]) => (
             <Button
               key={id}
               aria-label={title}
               data-hint={id === 'games' ? title : undefined}
               className={view === id ? 'active' : ''}
-              onClick={() => navigate(id)}
+              onClick={() => (id === 'home' ? home() : navigate(id))}
             >
-              <Icon size={19} />
+              {wiki && id === 'home' ? (
+                <CircleUserRound size={17} />
+              ) : wiki && id === 'saved' ? (
+                <Star size={17} />
+              ) : id === 'home' ? (
+                <History size={16} />
+              ) : id === 'saved' ? (
+                <Pin size={16} />
+              ) : (
+                <Icon size={17} />
+              )}
               {labels[id]}
+              {wiki && id === 'saved' && <ChevronRight className="side-action" size={14} />}
             </Button>
           ))}
+          {wiki && (
+            <>
+              <Button
+                className="side-action wiki-recent"
+                onClick={() => {
+                  home()
+                  requestAnimationFrame(discuss)
+                }}
+              >
+                <Clock3 size={16} />
+                最近使用
+                <ChevronRight size={14} />
+              </Button>
+              <Button className="side-action wiki-spaces" onClick={communityMenu}>
+                <Globe size={16} />
+                空间
+                <ChevronRight size={14} />
+              </Button>
+              <Button className="side-action wiki-more" onClick={() => setPanel('rules')}>
+                <Ellipsis size={16} />
+                更多
+              </Button>
+            </>
+          )}
         </nav>
       }
       rail={
         <>
-          <div className="rail-caption">{wiki ? '空间' : '项目'}</div>
+          {wiki ? (
+            <Button className="rail-link wiki-panel-space" onClick={communityMenu}>
+              <span className="space-sigil">
+                <Layers size={16} />
+              </span>
+              <bdi className="truncate">{space}</bdi>
+              <Ellipsis size={16} />
+            </Button>
+          ) : (
+            <div className="rail-caption">
+              项目
+              <Button className="tool" aria-label="加入其他社区" onClick={() => setPanel('join')}>
+                <Plus size={15} />
+              </Button>
+            </div>
+          )}
           {profile.communities.map((c) =>
             c.id === community.id ? (
-              <Folder key={c.id} name={membershipName(c)}>
-                <Button
-                  aria-label="查看我的树洞"
-                  className={'rail-link' + (view === 'mine' ? ' active' : '')}
-                  onClick={() => navigate('mine')}
-                >
-                  {labels.mine}
-                </Button>
-                <div className="game-list">
-                  <Button
-                    className="rail-link row-party"
-                    aria-label="飞行派对"
-                    data-open-game=""
-                    onClick={() => play('party')}
-                  >
-                    <Plane size={15} />
-                    Flight
+              wiki ? (
+                <div className="wiki-shortcuts" key={c.id}>
+                  <Button className="rail-link" aria-label="查看我的树洞" onClick={() => navigate('mine')}>
+                    <LayoutList size={16} />
+                    我的内容
                   </Button>
+                  {documentVisible && <WikiOutline create={write} />}
                 </div>
-              </Folder>
+              ) : (
+                <Folder key={c.id} name={membershipName(c)}>
+                  <Button
+                    aria-label="查看我的树洞"
+                    className={'rail-link' + (view === 'mine' ? ' active' : '')}
+                    onClick={() => navigate('mine')}
+                  >
+                    {labels.mine}
+                  </Button>
+                  <div className="game-list">
+                    <Button
+                      className="rail-link row-party"
+                      aria-label="飞行派对"
+                      data-open-game=""
+                      onClick={() => play('party')}
+                    >
+                      <Plane size={15} />
+                      Flight
+                    </Button>
+                  </div>
+                </Folder>
+              )
             ) : (
               <Button key={c.id} className="rail-link" onClick={() => enter(c)}>
                 <FolderClosed size={17} />
@@ -846,13 +942,22 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
               </Button>
             ),
           )}
-          <Button className="rail-link join-link" aria-label="加入其他社区" onClick={() => setPanel('join')}>
-            <Plus size={17} />
-            加入社区
-          </Button>
+          {wiki && (
+            <Button className="rail-link join-link" aria-label="加入其他社区" onClick={() => setPanel('join')}>
+              <Plus size={16} />
+              加入空间
+            </Button>
+          )}
           {view !== 'games' && feed.posts.length > 0 && (
             <>
-              <div className="rail-caption">{wiki ? '页面' : '会话'}</div>
+              <div className="rail-caption">
+                {wiki ? '最近评论' : '对话'}
+                {!wiki && (
+                  <Button className="tool" aria-label="发起新对话" onClick={write}>
+                    <SquarePen size={14} />
+                  </Button>
+                )}
+              </div>
               {feed.posts.slice(0, 12).map((p) => (
                 <Button
                   key={p.id}
@@ -860,7 +965,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
                   aria-label={'打开帖子 ' + p.content.slice(0, 36)}
                   onClick={() => actions.open(p)}
                 >
-                  {wiki && <FileText size={16} />}
+                  {wiki ? <MessageSquare size={15} /> : p.saved ? <Pin size={14} /> : null}
                   <span className="truncate">{[...p.content.slice(0, 124)].slice(0, 60).join('')}</span>
                   <time>{relative(p.createdAt)}</time>
                 </Button>
@@ -872,7 +977,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
       extra={
         <div className="community-info">
           <Button className="rail-link" onClick={() => setPanel('rules')}>
-            <ShieldCheck size={17} />
+            <Settings2 size={16} />
             工作区规则
           </Button>
           <Button className="rail-link" onClick={() => setPanel('invite')}>
@@ -881,38 +986,94 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
           </Button>
           <div className="hint">
             {community.memberCount} 位成员{' '}
-            {view !== 'games' && ' · ' + feed.total + (wiki ? ' 个页面' : ' 个会话')}
+            {view !== 'games' && ' · ' + feed.total + (wiki ? ' 条评论' : ' 个会话')}
           </div>
         </div>
       }
     >
-      <main className="wrap page">
+      <main
+        className={
+          'wrap page' +
+          (documentVisible ? ' wiki-reading' : '') +
+          (!wiki && view === 'home' && !keyword ? ' cx-start' : '')
+        }
+      >
         {view === 'games' ? (
           <GameList play={play} rooms={rooms} scores={scores} recent={recent} />
         ) : (
           <>
-            {wiki ? (
-              <div className="wiki-heading">
-                <div className="wiki-crumbs">
-                  <span>空间</span>
-                  <span>/</span>
-                  <bdi className="truncate">{membershipName(community)}</bdi>
-                  <Lock size={13} aria-label="仅成员可见" />
-                </div>
-                <div className="wiki-heading-row">
-                  <h1>{keyword ? '搜索结果' : pageTitle}</h1>
-                  <Button className="button soft wiki-share" onClick={() => setPanel('invite')}>
-                    <Share2 size={15} />
-                    分享空间
+            {documentVisible ? (
+              <>
+                <WikiDocument
+                  space={space}
+                  comments={feed.total}
+                  share={() => setPanel('invite')}
+                  create={write}
+                  discuss={discuss}
+                />
+                <WikiDock comments={feed.total} discuss={discuss} />
+              </>
+            ) : null}
+            {!wiki && view === 'home' && !keyword && (
+              <div className="cx-landing">
+                <h1>
+                  在 <bdi className="truncate">{space}</bdi> 里开始新对话
+                </h1>
+                <div className="cx-compose">
+                  <Button className="write-prompt prompt" aria-label="写树洞" onClick={write}>
+                    <span className="write-placeholder">输入消息，开始新对话</span>
+                    <span className="prompt-tools">
+                      <Plus size={18} />
+                      <Hand size={15} />
+                      默认权限
+                      <ChevronDown size={13} />
+                      <span className="cx-scope">
+                        <ShieldCheck size={14} />
+                        仅成员可见
+                      </span>
+                      <span className="send">
+                        <ArrowUp size={18} />
+                      </span>
+                    </span>
                   </Button>
+                  <div className="cx-baseline">
+                    <Button onClick={communityMenu}>
+                      <FolderGit2 size={15} />
+                      <bdi className="truncate">{space}</bdi>
+                      <ChevronDown size={12} />
+                    </Button>
+                    <span>
+                      <Laptop size={14} />
+                      本地草稿
+                    </span>
+                    <span>
+                      <GitBranch size={14} />
+                      main
+                    </span>
+                  </div>
                 </div>
               </div>
-            ) : (
-              keyword && <h1 className="query-title">搜索结果</h1>
             )}
-            {!wiki && !keyword && <h1 className="sessions-title">{view === 'home' ? '会话' : pageTitle}</h1>}
+            {!documentVisible && (keyword || view !== 'home') && (
+              <div className="view-heading">
+                <h1>{keyword ? '搜索结果' : pageTitle}</h1>
+                {!wiki && (
+                  <Button className="button primary" aria-label="写树洞" onClick={write}>
+                    <SquarePen size={16} />
+                    新对话
+                  </Button>
+                )}
+              </div>
+            )}
             <div className="columns">
-              <section className="feed">
+              <section className="feed" id="discussion" tabIndex={-1}>
+                {documentVisible && (
+                  <div className="wiki-comments-title">
+                    <MessagesSquare size={18} />
+                    <h2>{feed.total} 条页面评论</h2>
+                    <Button onClick={write}>添加评论</Button>
+                  </div>
+                )}
                 <div className="filters">
                   <div className="pills">
                     {(['', ...categories] as const).map((c) => (
@@ -1024,24 +1185,6 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
                 </div>
               </section>
             </div>
-            {!wiki && (
-              <div className="write-dock">
-                <Button className="write-prompt prompt" aria-label="写树洞" onClick={write}>
-                  <span className="write-placeholder">开始新对话…</span>
-                  <span className="prompt-tools">
-                    <PenLine size={17} />
-                    <span className="write-label">新对话</span>
-                    <span className="write-identity">
-                      <ShieldCheck size={15} />
-                      仅成员可见
-                    </span>
-                    <span className="send">
-                      <ArrowUp size={19} />
-                    </span>
-                  </span>
-                </Button>
-              </div>
-            )}
           </>
         )}
       </main>
@@ -1096,6 +1239,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
             if (next) openLink(next)
             else {
               navigate('home')
+              if (wiki) requestAnimationFrame(discuss)
               close()
             }
             notify('已匿名发布')
