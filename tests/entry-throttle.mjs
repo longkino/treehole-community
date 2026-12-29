@@ -136,7 +136,9 @@ async function repeat(path, target, field, baseline) {
 async function manual(path, target, baseline) {
   const before = count(path)
   await step(19999)
-  const locked = (await target.isDisabled()) && /1 秒后重试/.test(await target.innerText())
+  // The compact verification arrow announces the wait in its accessible name.
+  const label = (await target.getAttribute('aria-label')) ?? (await target.innerText())
+  const locked = (await target.isDisabled()) && /1 秒后重试/.test(label)
   await step(1)
   check('no automatic replay ' + path, locked && (await target.isEnabled()) && count(path) === before, {
     locked,

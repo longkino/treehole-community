@@ -1,0 +1,403 @@
+/* Secondary surfaces share the workspace palette. Keep the game's own theme isolated. */
+.modal:not(.game-dialog) .modal-heading h2 {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 625;
+  line-height: 1.45;
+}
+.modal:not(.game-dialog) .modal-heading .icon-button {
+  color: var(--muted);
+  margin-block: -2px;
+}
+.modal :is(.stack label, .label, .post-destination .community-nickname) {
+  font-weight: 540;
+}
+.modal :is(.stack input, .editor, .comment-form textarea, .emoji-compose input) {
+  min-width: 0;
+  border-color: #dedede;
+  border-radius: 12px;
+  background: white;
+  color: var(--ink);
+  caret-color: currentColor;
+  outline-color: var(--ink);
+}
+.modal :is(.stack input, .editor, .comment-form textarea, .emoji-compose input):focus-within {
+  border-color: #797979;
+  box-shadow: 0 0 0 3px rgb(0 0 0 / 5%);
+}
+.modal .stack input[aria-invalid='true'] {
+  border-color: #ba3535;
+  box-shadow: 0 0 0 2px rgb(186 53 53 / 12%);
+}
+.modal .editor {
+  border-radius: 16px;
+}
+.modal .editor textarea {
+  caret-color: currentColor;
+}
+.modal .editor span,
+.modal .reply-length {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.modal .segments {
+  padding: 3px;
+  gap: 3px;
+  background: #f2f2f2;
+}
+.modal .segments button {
+  color: #626262;
+  font-weight: 500;
+}
+.modal .segments [aria-pressed='true'] {
+  color: var(--ink);
+  background: white;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 10%);
+}
+.modal .avatar-choices button:hover,
+.modal .avatar-choices button[aria-pressed='true'] {
+  background: #f5f5f5;
+}
+.modal .avatar-choices button[aria-pressed='true'] {
+  border-color: var(--ink);
+}
+.modal .avatar-choices i {
+  background: var(--ink);
+}
+.modal :is(.notice, .nickname-community, .room-destination) {
+  background: #f7f7f7;
+  border-radius: 12px;
+  color: #595959;
+}
+.modal :is(.nickname-community, .room-destination) strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.modal :is(.switch-account, .rule-details p) {
+  color: var(--muted);
+}
+.modal .text-action:hover,
+.notifications-panel .text-action:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.modal .stack input.code-field {
+  background: #fafafa;
+}
+.modal .category-pick button {
+  color: #5e5e5e;
+  background: #f5f5f5;
+  font-weight: 480;
+  border-radius: 9px;
+}
+.modal .category-pick button:hover {
+  background: #ebebeb;
+}
+.modal .category-pick button[aria-pressed='true'] {
+  color: white;
+  background: var(--ink);
+}
+.modal .rule-details h3,
+.modal .conversation h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.modal .conversation {
+  overscroll-behavior: contain;
+}
+.modal .conversation .content {
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.75;
+}
+.modal .comment-form {
+  gap: 8px;
+}
+.modal .comment-form textarea {
+  line-height: 1.45;
+}
+.modal .reply-target {
+  background: #f4f4f4;
+  box-shadow: 0 0 0 6px #f4f4f4;
+}
+.modal .confirm,
+.post .confirm {
+  color: var(--ink);
+  background: #f6f6f6;
+}
+.modal .confirm button,
+.post .confirm button {
+  font-weight: 550;
+}
+.modal .confirm button:hover,
+.post .confirm button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Menus retain their individual anchors and keyboard navigation. */
+div.menu .popover,
+.notifications .notifications-panel {
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid rgb(0 0 0 / 9%);
+  border-radius: 15px;
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 3%),
+    0 8px 28px rgb(0 0 0 / 10%);
+  scrollbar-width: thin;
+}
+.menu .popover > button {
+  font-weight: 460;
+  outline-offset: -2px;
+}
+.menu .popover > button:hover,
+.menu .popover > button[aria-current],
+.notifications .notification-item:hover {
+  background: #f3f3f3;
+}
+.menu .popover > button[aria-current] {
+  color: var(--ink);
+  font-weight: 550;
+}
+.menu .popover > button.danger:hover {
+  background: #fdf1f1;
+}
+.menu .popover > button > svg {
+  stroke-width: 1.75;
+}
+.menu .popover .profile-nickname {
+  font-weight: 600;
+}
+.menu .popover > small {
+  padding-block: 8px;
+}
+.notifications .notifications-count {
+  background: var(--ink);
+  border-color: #fff;
+}
+.notifications-panel .notifications-heading h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.notifications-panel :is(.notifications-heading button:disabled, .notification-meta, .notifications-empty svg) {
+  color: var(--muted);
+}
+.notifications-panel .notification-item {
+  color: #606060;
+  outline-offset: -2px;
+}
+.notifications-panel .notification-item.unread {
+  background: #f7f7f7;
+}
+.notifications-panel .notification-item.unread:hover {
+  background: #efefef;
+}
+.notifications-panel .notification-dot,
+.notifications-panel .notification-kind {
+  background: var(--ink);
+}
+.menu.emoji-picker .popover > button {
+  color: #5e5e5e;
+  border-radius: 10px;
+}
+.emoji-dialog .emoji-categories button:hover,
+.emoji-dialog .emoji-grid button:hover {
+  background: #f3f3f3;
+}
+.emoji-dialog .emoji-grid button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.menu.emoji-picker .popover > button[aria-pressed='true'],
+.emoji-dialog .emoji-categories button[aria-pressed='true'] {
+  color: var(--ink);
+  background: #ebebeb;
+  font-weight: 600;
+}
+:is(.post, .reply) .emoji-chips button {
+  color: #595959;
+  background: white;
+  border-color: var(--line);
+}
+:is(.post, .reply) .emoji-chips button:is(:enabled:hover, [aria-pressed='true']) {
+  border-color: #c5c5c5;
+  background: #f3f3f3;
+  color: var(--ink);
+}
+:is(.post, .reply) .emoji-chips button[aria-pressed='true'] {
+  border-color: #999;
+  font-weight: 600;
+}
+
+/* Use the available width beside the collapsible sidebar. */
+section.game-library {
+  container-type: inline-size;
+  max-width: 760px;
+}
+.game-library .library-heading {
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 12px 0 20px;
+}
+.game-library .library-heading h1 {
+  font-size: 22px;
+  font-weight: 600;
+}
+.game-library .library-heading > span {
+  font-size: 13px;
+}
+.game-library .game-rows .game-row {
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 18px;
+  padding: 18px;
+  align-items: center;
+  border-radius: 16px;
+  border-color: var(--line);
+  background: white;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 3%);
+}
+.game-library .game-row:enabled:hover,
+.game-library .live-room:enabled:hover {
+  border-color: #d4d4d4;
+  background: #fafafa;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 4%);
+}
+.game-library .game-rows .row-party > img {
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  object-position: 75% center;
+  filter: grayscale(1);
+}
+.game-library .flight-intro {
+  width: 100%;
+  padding: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 18px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.game-library .flight-intro b {
+  grid-area: 1/1;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+}
+.game-library .game-stats {
+  grid-area: 3/1;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.game-library .game-stats span {
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 450;
+}
+.game-library .game-stats svg {
+  color: inherit;
+  width: 14px;
+}
+.game-library .flight-enter {
+  grid-area: 1/2/4;
+  gap: 6px;
+  padding: 10px 16px;
+  min-height: 40px;
+  border-radius: 24px;
+  background: var(--ink);
+  font-size: 14px;
+  font-weight: 530;
+  box-shadow: none;
+}
+.game-library .flight-enter svg {
+  width: 13px;
+}
+.game-library .row-party:hover .flight-enter {
+  background: #393939;
+}
+.game-library .row-party:active .flight-enter {
+  transform: none;
+  box-shadow: none;
+}
+.game-library .flight-guide {
+  grid-template-columns: 1fr;
+  margin: 24px 0;
+  gap: 18px;
+  font-size: 14px;
+}
+.game-library .flight-guide div {
+  gap: 4px 12px;
+}
+.game-library .flight-guide svg {
+  color: var(--muted);
+  width: 18px;
+  height: 21px;
+  stroke-width: 1.75;
+}
+.game-library .flight-guide b {
+  font-weight: 570;
+}
+.game-library .flight-guide span {
+  font-size: 13px;
+}
+.game-library .live-rooms-heading,
+.game-library .live-room-title span {
+  color: var(--muted);
+}
+.game-library .live-rooms-heading :is(h2, button),
+.game-library .live-room-join {
+  color: var(--ink);
+  font-weight: 560;
+}
+.game-library .live-room {
+  border-radius: 12px;
+  border-color: var(--line);
+  color: var(--ink);
+  background: white;
+}
+.game-library .live-room > svg {
+  filter: grayscale(1);
+}
+@container (max-width: 530px) {
+  .game-library .game-rows .game-row {
+    grid-template-columns: 62px minmax(0, 1fr);
+    padding: 15px;
+    gap: 12px;
+  }
+  .game-library .game-rows .row-party > img {
+    align-self: start;
+  }
+  .game-library .flight-intro {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .game-library .flight-enter {
+    grid-area: auto;
+    min-height: 42px;
+    width: 100%;
+    justify-content: center;
+    margin-top: 6px;
+  }
+}
+@media (max-width: 580px) {
+  .modal .category-pick button {
+    flex: 1 1 46px;
+    padding-inline: 3px;
+  }
+}
+@media (pointer: coarse) {
+  .modal:not(.game-dialog) .modal-heading .icon-button {
+    min-width: 40px;
+    min-height: 40px;
+    margin-block: -4px;
+  }
+  .modal .category-pick button {
+    min-height: 38px;
+  }
+  .menu:not(.emoji-picker) .popover > button {
+    min-height: 44px;
+  }
+}

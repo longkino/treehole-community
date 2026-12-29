@@ -35,6 +35,17 @@ const dialog = p.getByRole('dialog'),
   picker = p.getByRole('combobox'),
   list = p.getByRole('listbox')
 const focused = (el) => el.evaluate((node) => node === document.activeElement)
+// The desktop rail adds keyboard targets before the invitation form.
+// Traverse them with actual Tab presses and fail on a focus loop.
+async function tabTo(selector) {
+  const destination = p.locator(selector)
+  const count = await p.locator('button:enabled, input:enabled, a[href]').count()
+  for (let step = 0; step < count; step++) {
+    await key('Tab')
+    if (await focused(destination)) return
+  }
+  assert.fail('Cannot reach ' + selector + ' by keyboard')
+}
 async function visible(selector, count = 1) {
   await p.waitForFunction(
     ({ selector, count }) => {
@@ -62,13 +73,13 @@ try {
   await frame(1280, 800, 1.5)
   await p.goto(origin)
   await p.locator('.entry-login').waitFor()
-  await key('Tab')
+  await tabTo('.entry-code input')
   assert.ok(
     await p
       .locator('.entry-code input')
       .evaluate((el) => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle === 'solid'),
   )
-  await key('Tab')
+  await tabTo('.entry-login')
   await frame(1280, 800, 2)
   await key('Enter')
   await dialog.waitFor()

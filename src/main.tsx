@@ -1,14 +1,31 @@
 import { Button, InviteField, Form, Label, useRetrySeconds } from './controls'
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowRight, KeyRound, LockKeyhole } from 'lucide-react'
+import {
+  ArrowUp,
+  ChevronDown,
+  CircleHelp,
+  Ellipsis,
+  FolderClosed,
+  KeyRound,
+  LoaderCircle,
+  LogIn,
+  Plus,
+  ShieldCheck,
+  SquarePen,
+} from 'lucide-react'
 import '@fontsource-variable/noto-sans-sc'
 import './style.css'
 import { Hints } from './Hints'
 import { Account } from './Account'
 import { api, ApiError, guest, message, requestLimit, resetSession, type Profile } from './model'
-import { ErrorText } from './ui'
+import { ErrorText, Menu, Modal } from './ui'
 import { Recovery } from './Recovery'
+
+import { validCodeShape } from './invite.js'
+import { Workspace, Folder, Sprout, ScratchLayer } from './Workspace'
+import './workspace.css'
+import './surfaces.css'
 
 const CommunityApp = lazy(() => import('./CommunityApp'))
 type Session = { profile: Profile; firstInvite?: boolean; offer?: string; entered?: number }
@@ -57,28 +74,112 @@ function Entry({
       setBusy(false)
     }
   }
+  const input = useRef<HTMLInputElement>(null)
+  const [guide, showGuide] = useState<'invite' | 'privacy'>()
+  const login = () => show({ mode: 'login' })
+  function start() {
+    requestAnimationFrame(() => input.current?.focus())
+  }
+  async function paste() {
+    const previous = input.current?.value
+    try {
+      const value = (await navigator.clipboard.readText()).trim()
+      if (!input.current || input.current.disabled || input.current.value !== previous) return
+      if (!validCodeShape(value)) fail('剪贴板中没有完整的邀请码，请手动粘贴 43 位代码。')
+      else {
+        setCode(value)
+        fail('')
+      }
+    } catch {
+      fail('无法读取剪贴板，请在输入框中手动粘贴。')
+    }
+    start()
+  }
   return (
-    <main className={short ? 'entry entry-short' : 'entry'}>
-      <section className="entry-card">
-        <div className="entry-art">
-          <img src="/tree.webp" alt="" />
-          <div className="entry-brand">
-            <img src="/treehole.svg" alt="" />
-            树洞
+    <Workspace
+      entry
+      heading={
+        <>
+          <strong>新对话</strong>
+          <Menu name="更多选项" label={<Ellipsis size={18} />} className="more-start">
+            <Button onClick={login}>
+              <LogIn size={16} />
+              登录账号
+            </Button>
+            <Button onClick={() => showGuide('invite')}>
+              <KeyRound size={16} />
+              获取邀请码
+            </Button>
+            <Button onClick={() => showGuide('privacy')}>
+              <ShieldCheck size={16} />
+              隐私与安全
+            </Button>
+          </Menu>
+        </>
+      }
+      rail={
+        <>
+          <div className="rail-actions">
+            <Button className="rail-link" onClick={start}>
+              <SquarePen size={17} />
+              新对话
+            </Button>
+            <Button className="rail-link" onClick={login}>
+              <LogIn size={17} />
+              登录账号
+            </Button>
           </div>
-        </div>
-        <div className="entry-content">
-          <h1>欢迎来到树洞</h1>
-          <p id="invite-source">
-            这里仅对受邀成员开放。<span>请向朋友索取 43 位邀请码。</span>
-          </p>
-          <Form className="stack" onSubmit={verify}>
+          <div className="rail-caption">项目</div>
+          <Folder name="treehole">
+            <Button className="rail-link active" onClick={start}>
+              <span>加入社区</span>
+            </Button>
+            <Button className="rail-link" onClick={() => showGuide('invite')}>
+              获取邀请码
+            </Button>
+            <Button className="rail-link" onClick={() => showGuide('privacy')}>
+              隐私与安全
+            </Button>
+          </Folder>
+        </>
+      }
+      extra={
+        <Button className="rail-link" onClick={() => showGuide('invite')}>
+          <CircleHelp size={17} />
+          帮助
+        </Button>
+      }
+    >
+      <main className={short ? 'entry entry-short' : 'entry'}>
+        <section className="start-center entry-content">
+          <Sprout />
+          <h1>今天想聊点什么？</h1>
+          <Menu
+            name="选择进入方式"
+            className="project-picker"
+            label={
+              <>
+                <FolderClosed size={16} /> 树洞
+              </>
+            }
+            arrow
+          >
+            <Button onClick={start}>
+              <KeyRound size={16} />
+              使用邀请码
+            </Button>
+            <Button onClick={login}>
+              <LogIn size={16} />
+              登录已有账号
+            </Button>
+          </Menu>
+          <Form className="prompt" onSubmit={verify}>
             <Label className="entry-code">
-              <KeyRound size={19} aria-hidden="true" />
               <InviteField
+                ref={input}
                 aria-label="邀请码"
                 aria-describedby="invite-source"
-                placeholder="粘贴邀请码"
+                placeholder="粘贴朋友分享的 43 位邀请码"
                 value={code}
                 disabled={busy}
                 onChange={(e) => {
@@ -87,39 +188,98 @@ function Entry({
                 }}
               />
             </Label>
-            <ErrorText value={error} />
-            <Button className="button primary wide" disabled={busy || !code || wait > 0}>
-              {wait ? wait + ' 秒后重试' : busy ? '正在验证…' : '验证邀请码'}
-              <ArrowRight size={18} aria-hidden="true" />
-            </Button>
+            <div className="prompt-tools">
+              <Button
+                className="tool"
+                type="button"
+                disabled={busy}
+                aria-label="从剪贴板粘贴邀请码"
+                data-hint="粘贴邀请码"
+                onClick={paste}
+              >
+                <Plus size={20} />
+              </Button>
+              <Button className="access" type="button" onClick={() => showGuide('privacy')}>
+                <ShieldCheck size={16} /> 仅限受邀 <ChevronDown size={13} />
+              </Button>
+              <Button type="button" className="entry-login" disabled={busy} onClick={login}>
+                已有账号，去登录
+              </Button>
+              <Button
+                className="button primary send"
+                aria-label={wait ? wait + ' 秒后重试' : busy ? '正在验证…' : '验证邀请码'}
+                data-hint="验证邀请码"
+                disabled={busy || !code || wait > 0}
+              >
+                {busy ? (
+                  <LoaderCircle size={18} className="rotating" />
+                ) : (
+                  <ArrowUp size={20} strokeWidth={2.3} />
+                )}
+              </Button>
+            </div>
           </Form>
-          <Button className="entry-login" disabled={busy} onClick={() => show({ mode: 'login' })}>
-            已有账号，去登录
-          </Button>
+          <ErrorText value={error} />
+          {wait > 0 && (
+            <div className="entry-cooldown" role="status">
+              {wait} 秒后可重新验证
+            </div>
+          )}
+          <p id="invite-source">
+            <KeyRound size={15} />
+            请向朋友索取邀请码，已加入的成员可直接登录。
+          </p>
           {notice && (
-            <p>
+            <div className="retry-login">
               <span role="status">{notice}</span>{' '}
               <Button type="button" disabled={busy || restoreWait > 0} onClick={retry} className="text-action">
                 {restoreWait ? restoreWait + ' 秒后重新确认' : '重新确认登录状态'}
               </Button>
-            </p>
+            </div>
           )}
-        </div>
-      </section>
-      <span className="entry-hint">
-        <LockKeyhole size={14} />
-        加入后只需登录，换码不影响已有成员
-      </span>
-      {panel && (
-        <Account
-          mode={panel.mode}
-          profile={guest}
-          registration={panel.mode === 'register' ? panel : undefined}
-          close={() => show(undefined)}
-          done={(profile, _, firstInvite, offer) => onLogin({ profile, firstInvite, offer })}
-        />
-      )}
-    </main>
+        </section>
+        {guide && (
+          <Modal title={guide === 'invite' ? '获取邀请码' : '隐私与安全'} close={() => showGuide(undefined)}>
+            <div className="stack rule-details">
+              {guide === 'invite' ? (
+                <>
+                  <b>请社区里的朋友发一份邀请码</b>
+                  <p>
+                    每位成员都可以在「切换社区」中选择「邀请朋友」，复制 43
+                    位邀请码。粘贴到这里后，点向上箭头验证。
+                  </p>
+                  <p>邀请码定期更换。如果失效，请朋友重新复制。已加入的成员直接登录即可。</p>
+                </>
+              ) : (
+                <>
+                  <b>只有受邀成员能查看社区</b>
+                  <p>请使用独立的用户名和密码。登录名只用于登录，社区里使用匿名昵称和预设头像。</p>
+                  <p>密码可凭当前密码修改，忘记后无法找回或重置。</p>
+                </>
+              )}
+              <Button
+                className="button primary"
+                onClick={() => {
+                  showGuide(undefined)
+                  start()
+                }}
+              >
+                返回输入邀请码
+              </Button>
+            </div>
+          </Modal>
+        )}
+        {panel && (
+          <Account
+            mode={panel.mode}
+            profile={guest}
+            registration={panel.mode === 'register' ? panel : undefined}
+            close={() => show(undefined)}
+            done={(profile, _, firstInvite, offer) => onLogin({ profile, firstInvite, offer })}
+          />
+        )}
+      </main>
+    </Workspace>
   )
 }
 const loading = (
@@ -247,4 +407,8 @@ function App() {
     </Recovery>
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)
+createRoot(document.getElementById('root')!).render(
+  <ScratchLayer>
+    <App />
+  </ScratchLayer>,
+)

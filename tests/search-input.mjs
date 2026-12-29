@@ -204,7 +204,7 @@ try {
   await click('第二个社区')
   await advance(1000)
   await check('cancel pending search across communities', [''])
-  await page.getByText('只在第二个社区', { exact: true }).waitFor()
+  await page.locator('.posts').getByText('只在第二个社区', { exact: true }).waitFor()
   assert.equal(await input.inputValue(), '')
   console.log('PASS clear, game lobby and community switch', mobile ? 'mobile' : 'desktop')
   assert.deepEqual(errors, [])

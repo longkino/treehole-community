@@ -1,0 +1,26 @@
+.install-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.install-preview p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #696969;
+}
+.install-steps {
+  margin: 20px 0 0;
+  padding-inline-start: 1.4em;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.install-steps li {
+  padding-inline-start: 4px;
+}
+.install-steps li + li {
+  margin-top: 10px;
+}
+.install-steps li::marker {
+  color: #777;
+}

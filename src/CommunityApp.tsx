@@ -5,14 +5,15 @@ import {
   Bookmark,
   Check,
   ChevronDown,
-  ChevronRight,
+  ArrowUp,
+  FolderClosed,
+  Plane,
   Clock3,
   Feather,
   Flame,
   Gamepad2,
   House,
   KeyRound,
-  Leaf,
   IdCard,
   LockKeyhole,
   LogOut,
@@ -30,6 +31,7 @@ import {
 import { AvatarArt, GameArt } from './art'
 import {
   api,
+  relative,
   categories,
   communityPath,
   message,
@@ -47,6 +49,7 @@ import {
 import { AdminBadge, Menu, Modal } from './ui'
 import { Account, Invite } from './Account'
 import { Nickname } from './Nickname'
+import { Workspace, Folder } from './Workspace'
 import { Password } from './Password'
 import { Toast } from './Toast'
 import { Detail, PostCard, Write, type DraftState, type Reactions } from './Posts'
@@ -127,74 +130,6 @@ function searchShortcut(e: KeyboardEvent) {
     !e.ctrlKey &&
     !e.isComposing &&
     !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
-  )
-}
-
-function Hero({ write }: { write: () => void }) {
-  return (
-    <section className="hero">
-      <div className="hero-copy">
-        <h1>
-          今天，想说点
-          <span>
-            什么
-            <svg viewBox="0 0 96 12" aria-hidden="true">
-              <path
-                d="M3 9Q35 0 92 5Q51 4 13 11"
-                fill="#ffac44"
-                stroke="#ffac44"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-          </span>
-          ？
-        </h1>
-        <p>藏好名字，留下想说的话。</p>
-        <Button className="button primary" onClick={write}>
-          <PenLine size={18} strokeWidth={2.4} />
-          写树洞
-        </Button>
-      </div>
-      <img className="hero-art" src="/tree.webp" alt="" fetchPriority="high" />
-    </section>
-  )
-}
-function Rules({ show }: { show: () => void }) {
-  return (
-    <aside className="card rules">
-      <div className="section-title">
-        <h2>
-          <ShieldCheck size={21} />
-          树洞公约
-        </h2>
-        <Button className="subtle" onClick={show}>
-          详情
-          <ChevronRight size={15} />
-        </Button>
-      </div>
-      <ul>
-        <li>保护好自己和他人的隐私</li>
-        <li>友善交流，尊重不同的声音</li>
-        <li>只发文字，不上传图片</li>
-      </ul>
-      <svg
-        className="leaves"
-        viewBox="0 0 85 62"
-        fill="none"
-        stroke="#665039"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M34 60Q39 45 46 31" />
-        <path d="M43 38Q41 7 76 8Q77 39 43 38" fill="#adc476" />
-        <path d="M43 39L62 21M40 48Q32 39 20 36" />
-        <path d="M38 46Q36 23 9 25Q10 48 38 46" fill="#cada86" />
-        <path d="M38 46L20 35M41 9L39 2M30 16L25 10" />
-      </svg>
-    </aside>
   )
 }
 
@@ -648,19 +583,24 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
         : view === 'mine'
           ? '你还没写过树洞'
           : '这里还很安静，写下第一条树洞吧'
+  const pageTitle =
+    view === 'home' ? '树洞广场' : view === 'saved' ? '我的收藏' : view === 'games' ? '摸鱼游戏' : '我的树洞'
   return (
-    <>
-      <header className="topbar">
-        <div className={'wrap top-inner ' + (searchOpen ? 'searching' : '')}>
-          <Button className="brand" onClick={() => navigate('home')}>
-            <img src="/treehole.svg" alt="" />
-            树洞
-          </Button>
-          <span className="divider" />
+    <Workspace
+      searching={searchOpen}
+      heading={
+        <>
+          <strong className="bar-title">{pageTitle}</strong>
+          <span className="crumb-slash">/</span>
           <Menu
             name="切换社区"
             description={'当前社区为' + membershipName(community)}
-            label={<span className="truncate">{membershipName(community)}</span>}
+            label={
+              <>
+                <FolderClosed size={16} />
+                <span className="truncate">{membershipName(community)}</span>
+              </>
+            }
             className="communities"
             arrow
           >
@@ -686,133 +626,192 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
               加入社区
             </Button>
           </Menu>
-          <nav>
-            {tabs.map(([id, title, Icon]) => (
-              <Button key={id} className={view === id ? 'active' : ''} onClick={() => navigate(id)}>
-                <Icon size={19} />
-                {title}
-              </Button>
-            ))}
-          </nav>
-          <div className="right-tools">
-            <Button
-              className="search-mobile icon-button"
-              ref={searchTrigger}
-              onClick={present}
-              aria-label="打开搜索"
-            >
-              <Search size={20} />
-            </Button>
-            <Form
-              className="search"
-              role="search"
-              onSubmit={(e) => {
-                e.preventDefault()
-                if (composing) return
-                const next = query.trim()
-                if (view === 'games' && next) setView('home')
-                if (next && next === keyword) refreshFeed()
-                setKeyword(next)
-                find.current?.blur()
+        </>
+      }
+      tools={
+        <>
+          <Button
+            className="search-mobile icon-button"
+            ref={searchTrigger}
+            onClick={present}
+            aria-label="打开搜索"
+          >
+            <Search size={20} />
+          </Button>
+          <Form
+            className="search"
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (composing) return
+              const next = query.trim()
+              if (view === 'games' && next) setView('home')
+              if (next && next === keyword) refreshFeed()
+              setKeyword(next)
+              find.current?.blur()
+            }}
+          >
+            <Search size={17} />
+            <TextField
+              aria-label="搜索树洞"
+              aria-controls={view !== 'games' ? 'post-list' : undefined}
+              aria-keyshortcuts="/"
+              enterKeyHint="search"
+              placeholder="搜索树洞"
+              ref={find}
+              value={query}
+              maxLength={100}
+              onChange={(e) => search(e.currentTarget.value)}
+              onCompositionStart={() => setComposing(true)}
+              onCompositionEnd={(e) => {
+                if (!composing) return
+                setComposing(false)
+                search(e.currentTarget.value)
               }}
-            >
-              <Search size={17} />
-              <TextField
-                aria-label="搜索树洞"
-                aria-controls={view !== 'games' ? 'post-list' : undefined}
-                aria-keyshortcuts="/"
-                enterKeyHint="search"
-                placeholder="搜索树洞"
-                ref={find}
-                value={query}
-                maxLength={100}
-                onChange={(e) => search(e.currentTarget.value)}
-                onCompositionStart={() => setComposing(true)}
-                onCompositionEnd={(e) => {
-                  if (!composing) return
-                  setComposing(false)
-                  search(e.currentTarget.value)
-                }}
-                onKeyDown={(e) => {
-                  if (composing || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return
-                  if (e.key === 'Escape') {
-                    e.preventDefault()
-                    dismissSearch(true)
-                  }
-                }}
-              />
-              {query || searchOpen ? (
-                <Button type="button" aria-label="清空搜索" onClick={() => dismissSearch()}>
-                  <X size={16} />
-                </Button>
-              ) : (
-                <kbd>/</kbd>
-              )}
-            </Form>
-            <Notifications
-              key={community.id}
-              community={community}
-              onOpen={actions.open}
-              notify={notify}
-              paused={inRoomFlow || (lobby && !!panel)}
+              onKeyDown={(e) => {
+                if (composing || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return
+                if (e.key === 'Escape') {
+                  e.preventDefault()
+                  dismissSearch(true)
+                }
+              }}
             />
-            <Menu
-              className="profile"
-              align="right"
-              name="个人菜单"
-              description={'本社区匿名编号 #' + community.alias}
-              label={<AvatarArt index={user.avatar} size={38} />}
-              arrow
-            >
-              <small>
-                <bdi className="profile-nickname">{community.nickname}</bdi>
-                匿名编号 #{community.alias} {user.isAdmin && <AdminBadge />}
-              </small>
-              <Button aria-current={view === 'mine' ? 'page' : undefined} onClick={() => navigate('mine')}>
-                <MessageSquareText size={17} />
-                我的树洞
+            {query || searchOpen ? (
+              <Button type="button" aria-label="清空搜索" onClick={() => dismissSearch()}>
+                <X size={16} />
               </Button>
-              <Button onClick={() => setPanel('nickname')}>
-                <IdCard size={17} />
-                修改昵称
+            ) : (
+              <kbd>/</kbd>
+            )}
+          </Form>
+          <Notifications
+            key={community.id}
+            community={community}
+            onOpen={actions.open}
+            notify={notify}
+            paused={inRoomFlow || (lobby && !!panel)}
+          />
+          <Menu
+            className="profile"
+            align="right"
+            name="个人菜单"
+            description={'本社区匿名编号 #' + community.alias}
+            label={<AvatarArt index={user.avatar} size={38} />}
+            arrow
+          >
+            <small>
+              <bdi className="profile-nickname">{community.nickname}</bdi>
+              匿名编号 #{community.alias} {user.isAdmin && <AdminBadge />}
+            </small>
+            <Button aria-current={view === 'mine' ? 'page' : undefined} onClick={() => navigate('mine')}>
+              <MessageSquareText size={17} />
+              我的树洞
+            </Button>
+            <Button onClick={() => setPanel('nickname')}>
+              <IdCard size={17} />
+              修改昵称
+            </Button>
+            <Button onClick={() => setPanel('avatar')}>
+              <Smile size={17} />
+              更换头像
+            </Button>
+            <Button onClick={() => setPanel('password')}>
+              <LockKeyhole size={17} />
+              修改密码
+            </Button>
+            <Button onClick={() => setPanel('rules')}>
+              <ShieldCheck size={17} />
+              树洞公约
+            </Button>
+            <hr />
+            <Button onClick={logout}>
+              <LogOut size={16} />
+              退出登录
+            </Button>
+          </Menu>
+        </>
+      }
+      nav={
+        <nav>
+          {tabs.map(([id, title, Icon]) => (
+            <Button key={id} className={view === id ? 'active' : ''} onClick={() => navigate(id)}>
+              <Icon size={19} />
+              {title}
+            </Button>
+          ))}
+        </nav>
+      }
+      rail={
+        <>
+          <div className="rail-caption">项目</div>
+          {profile.communities.map((c) =>
+            c.id === community.id ? (
+              <Folder key={c.id} name={membershipName(c)}>
+                <Button
+                  aria-label="查看我的树洞"
+                  className={'rail-link' + (view === 'mine' ? ' active' : '')}
+                  onClick={() => navigate('mine')}
+                >
+                  我的树洞
+                </Button>
+                <div className="game-list">
+                  <Button className="rail-link row-party" data-open-game="" onClick={() => play('party')}>
+                    <Plane size={15} />
+                    飞行派对
+                  </Button>
+                </div>
+              </Folder>
+            ) : (
+              <Button key={c.id} className="rail-link" onClick={() => enter(c)}>
+                <FolderClosed size={17} />
+                <span className="truncate">{membershipName(c)}</span>
               </Button>
-              <Button onClick={() => setPanel('avatar')}>
-                <Smile size={17} />
-                更换头像
-              </Button>
-              <Button onClick={() => setPanel('password')}>
-                <LockKeyhole size={17} />
-                修改密码
-              </Button>
-              <Button onClick={() => setPanel('rules')}>
-                <ShieldCheck size={17} />
-                树洞公约
-              </Button>
-              <hr />
-              <Button onClick={logout}>
-                <LogOut size={16} />
-                退出登录
-              </Button>
-            </Menu>
+            ),
+          )}
+          <Button className="rail-link join-link" aria-label="加入其他社区" onClick={() => setPanel('join')}>
+            <Plus size={17} />
+            加入社区
+          </Button>
+          {view !== 'games' && feed.posts.length > 0 && (
+            <>
+              <div className="rail-caption">对话</div>
+              {feed.posts.slice(0, 12).map((p) => (
+                <Button
+                  key={p.id}
+                  className="rail-link thread-link"
+                  aria-label={'打开帖子 ' + p.content.slice(0, 36)}
+                  onClick={() => actions.open(p)}
+                >
+                  <span className="truncate">{[...p.content.slice(0, 124)].slice(0, 60).join('')}</span>
+                  <time>{relative(p.createdAt)}</time>
+                </Button>
+              ))}
+            </>
+          )}
+        </>
+      }
+      extra={
+        <div className="community-info">
+          <Button className="rail-link" onClick={() => setPanel('rules')}>
+            <ShieldCheck size={17} />
+            树洞公约
+          </Button>
+          <Button className="rail-link" onClick={() => setPanel('invite')}>
+            <UserPlus size={17} />
+            邀请朋友
+          </Button>
+          <div className="hint">
+            {community.memberCount} 位成员 {view !== 'games' && ' · ' + feed.total + ' 条树洞'}
           </div>
         </div>
-      </header>
+      }
+    >
       <main className="wrap page">
         {view === 'games' ? (
           <GameList play={play} rooms={rooms} scores={scores} recent={recent} />
         ) : (
           <>
-            {view === 'home' && !keyword ? (
-              <Hero write={write} />
-            ) : (
-              <div className="page-title">
-                <h1>{keyword ? '搜索结果' : view === 'saved' ? '我的收藏' : '我的树洞'}</h1>
-                <Button className="button primary" onClick={write}>
-                  <PenLine size={17} />
-                  写树洞
-                </Button>
-              </div>
-            )}
+            {keyword && <h1 className="query-title">搜索结果</h1>}
             <div className="columns">
               <section className="feed">
                 <div className="filters">
@@ -899,7 +898,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
                           className="button soft"
                           onClick={() => (view === 'saved' ? navigate('home') : write())}
                         >
-                          {view === 'saved' ? '去广场看看' : '写树洞'}
+                          {view === 'saved' ? '去广场看看' : '写下第一条'}
                         </Button>
                       )}
                     </div>
@@ -917,23 +916,22 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
                   )}
                 </div>
               </section>
-              <div className="side">
-                <GameList play={play} all={() => navigate('games')} />
-                <section className="card community-info">
-                  <h2>
-                    <Leaf size={20} />
-                    <span className="truncate">{membershipName(community)}</span>
-                  </h2>
-                  <div className="hint">
-                    社区成员 {community.memberCount} 人　·　{feed.total} 条树洞
-                  </div>
-                  <Button className="button soft wide" onClick={() => setPanel('invite')}>
-                    <UserPlus size={17} />
-                    邀请朋友
-                  </Button>
-                </section>
-                <Rules show={() => setPanel('rules')} />
-              </div>
+            </div>
+            <div className="write-dock">
+              <Button className="write-prompt prompt" aria-label="写树洞" onClick={write}>
+                <span className="write-placeholder">写下想说的话…</span>
+                <span className="prompt-tools">
+                  <PenLine size={17} />
+                  <span className="write-label">写树洞</span>
+                  <span className="write-identity">
+                    <ShieldCheck size={15} />
+                    匿名发布
+                  </span>
+                  <span className="send">
+                    <ArrowUp size={19} />
+                  </span>
+                </span>
+              </Button>
             </div>
           </>
         )}
@@ -1076,6 +1074,6 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
         </Recovery>
       )}
       <div role="status">{toast && !panel && <Toast text={toast} />}</div>
-    </>
+    </Workspace>
   )
 }

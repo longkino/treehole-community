@@ -83,7 +83,12 @@ async function home(i) {
   await idle()
 }
 async function total(n) {
+  await tap(page, '展开侧栏')
+  const panel = page.getByRole('dialog', { name: '树洞', exact: true })
+  await panel.waitFor()
   assert.ok((await page.locator('.community-info .hint').textContent()).includes(n + ' 条树洞'))
+  await tap(panel, '关闭')
+  await panel.waitFor({ state: 'detached' })
 }
 try {
   await seed('register', {
