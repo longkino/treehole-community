@@ -1,6 +1,7 @@
 // Runs before the first Durable Object lookup. These checks reduce downstream
 // work. They cannot undo the initial Worker invocation or replace zone rules.
 import { CREATION_DISABLED } from '../src/invite.js'
+import { isLive } from './live.js'
 import { sessionKey } from './accounts.js'
 import { games } from '../src/games/catalog.js'
 
@@ -60,7 +61,7 @@ export async function protect(request, env) {
   const action = community.exec(pathname)?.[1]
   if (upgrade) {
     const game = room.exec(pathname)?.[1]
-    if (!socket || method !== 'GET' || from !== origin || search || !ids.has(game))
+    if (!socket || method !== 'GET' || from !== origin || search || (!ids.has(game) && !isLive(pathname)))
       return deny(403, '无法进入房间')
   } else if (
     !me &&
@@ -112,9 +113,10 @@ export async function protect(request, env) {
   if (!(await allow(env.NETWORK_RATE, 'client:' + address))) return busy()
   const key = await sessionKey(request)
   if (socket) {
+    const feed = isLive(pathname)
     if (
-      !(await allow(env.ACCESS_RATE, 'socket:' + key)) ||
-      !(await allow(env.SESSION_RATE, 'rooms:' + address))
+      !(await allow(env.ACCESS_RATE, (feed ? 'live:' : 'socket:') + key)) ||
+      !(await allow(env.SESSION_RATE, (feed ? 'live-ip:' : 'rooms:') + address))
     )
       return busy()
   } else if (!(await allow(env.SESSION_RATE, 'api:' + key))) return busy()

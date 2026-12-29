@@ -20,6 +20,7 @@
       "/api/password",
       "/api/communities",
       "/api/communities/join",
+      "/api/communities/*/live",
       "/api/communities/*/posts",
       "/api/communities/*/posts/*",
       "/api/communities/*/notifications",

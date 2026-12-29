@@ -54,6 +54,9 @@ test('a new visitor, unknown routes and denied requests do not open any store or
     [room, { headers: { upgrade: 'websocket', origin } }, 403],
     [room, { headers: { ...socket.headers, origin: 'https://other.test' } }, 403],
     [room + '0', socket, 403],
+    [path + '/live', { headers }, 404],
+    [path + '/live?x=1', socket, 403],
+    [path + '/live', { headers: { ...socket.headers, origin: 'https://other.test' } }, 403],
     [room.replace('party', 'none'), socket, 403],
     [room.replace('party', 'memory'), socket, 403],
     ['/api/me', { headers: { ...headers, 'sec-fetch-site': 'cross-site' } }, 403],
@@ -112,6 +115,7 @@ test('account, invitation, WebSocket and member request budgets are independent 
   await run('/api/login', post, 'ACCESS_RATE')
   assert.equal((await call(env, '/api/register', post)).status, 429)
   await run('/api/invites/check', post, 'ACCESS_RATE')
+  await run(path + '/live', socket, 'ACCESS_RATE')
   await run(room, socket, 'ACCESS_RATE')
   await run(path + '/posts', { headers }, 'SESSION_RATE')
   assert.equal(await call(env, path + '/rooms', { headers: { cookie: 'treehole=' + creationCode() } }), null)

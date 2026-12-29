@@ -1,6 +1,7 @@
 import { WebSocketServer } from 'ws'
 import { recordBest } from './records.js'
 import { Room, authorize } from './room.js'
+import { isLive, subscription } from './live.js'
 import { GameSeats } from './seats.js'
 
 export function attachGames(server, env) {
@@ -16,6 +17,14 @@ export function attachGames(server, env) {
     try {
       if (!req.url.startsWith('/api/')) return reject()
       const request = new Request('http://' + req.headers.host + req.url, { headers: req.headers })
+      if (isLive(new URL(request.url).pathname)) {
+        const sub = await subscription(request, env.DB)
+        if (!sub || socket.destroyed) return reject()
+        return sockets.handleUpgrade(req, socket, head, (ws) => {
+          ws.on('error', () => ws.terminate())
+          env.LIVE.connect(ws, sub)
+        })
+      }
       const info = await authorize(request, env.DB, seats)
       if (!info) return reject()
       const release = () => seats.release(info.ticket)

@@ -127,6 +127,7 @@ try {
     'GET /api/me',
     'GET /api/communities/' + beta.id + '/notifications',
     'GET /api/communities/' + beta.id + '/posts',
+    'WS /api/communities/' + beta.id + '/live',
   )
   assert.equal(documents, 1)
   console.log('PASS peer login with one failed profile request restores only the new identity and feed')

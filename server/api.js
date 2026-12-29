@@ -11,14 +11,16 @@ import {
   logout,
   profile,
   sessionContext,
+  sessionKey,
   throttle,
 } from './accounts.js'
 import { check, HttpError, only, readBody } from './http.js'
+import { feedHeads } from './live.js'
 import { handlePosts } from './posts.js'
 import { getScores } from './records.js'
 import { markRead, notificationBadge, notifications } from './notifications.js'
 
-async function route(request, { DB: db, CREATION_INVITES, LOBBY }, headers) {
+async function route(request, { DB: db, CREATION_INVITES, LOBBY, LIVE }, headers) {
   const { method } = request
   const { pathname, searchParams } = new URL(request.url)
   check(['GET', 'POST', 'DELETE'].includes(method), 405, '操作不支持')
@@ -34,7 +36,9 @@ async function route(request, { DB: db, CREATION_INVITES, LOBBY }, headers) {
     }
     if (pathname === '/api/logout') {
       only(body)
-      return logout(db, request, headers)
+      const result = await logout(db, request, headers)
+      if (LIVE) LIVE.revoke('session:' + (await sessionKey(request)))
+      return result
     }
   }
 
@@ -47,7 +51,9 @@ async function route(request, { DB: db, CREATION_INVITES, LOBBY }, headers) {
   if (pathname === '/api/communities' && method === 'POST') throw new HttpError(403, CREATION_DISABLED)
   if (method === 'POST' && pathname === '/api/password') {
     check(context, 403, '请刷新页面后再修改密码')
-    return changePassword(db, request, headers, user.id, body)
+    const result = await changePassword(db, request, headers, user.id, body)
+    LIVE?.revoke('user:' + user.id)
+    return result
   }
   if (method !== 'GET') await throttle(db, 'write:' + user.id, 90)
 
@@ -75,12 +81,25 @@ async function route(request, { DB: db, CREATION_INVITES, LOBBY }, headers) {
   if (path === 'notifications' && method === 'GET') {
     const modes = [...searchParams.getAll('badge'), ...searchParams.getAll('unread')]
     check(!modes.length || (modes.length === 1 && modes[0] === '1'), 400, '通知筛选参数无效')
-    if (searchParams.has('badge')) return notificationBadge(db, communityId, user.id)
+    if (searchParams.has('badge')) {
+      const badge = await notificationBadge(db, communityId, user.id)
+      return searchParams.get('heads') === '1' ? { ...badge, heads: feedHeads(db, communityId) } : badge
+    }
     return notifications(db, communityId, user.id, searchParams.has('unread'))
   }
   if (path === 'notifications/read' && method === 'POST') return markRead(db, communityId, user.id, body)
   if (path === 'scores' && method === 'GET') return getScores(db, communityId, membership.alias)
-  return handlePosts({ db, method, user, membership, communityId, path, params: searchParams, body })
+  return handlePosts({
+    db,
+    method,
+    user,
+    membership,
+    communityId,
+    path,
+    params: searchParams,
+    body,
+    live: LIVE,
+  })
 }
 
 export default {

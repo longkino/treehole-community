@@ -35,6 +35,7 @@ export function poll(
   // A component that pauses polling can retain its backoff. Manual reads
   // may also move the next scheduled tick without recreating the poller.
   timing: { retryAt: number; nextAt?: number; limit?: { current: number } } = { retryAt: 0 },
+  changes?: EventTarget,
 ) {
   const session = generation
   let stopped = false
@@ -46,23 +47,34 @@ export function poll(
   let lastInput = Date.now()
   let lastWake = -Infinity
   let failures = 0
+  let dirty = false
+  let nextChange = 0
+  function changed() {
+    if (!enabled() || dirty) return
+    dirty = true
+    if (!pending) schedule(0)
+  }
   let timer: number | undefined
   const enabled = () => !stopped && !blurred && !document.hidden && navigator.onLine !== false
   const retryAt = () => Math.max(timing.retryAt, timing.limit?.current ?? 0)
   function schedule(wait: number | null) {
     clearTimeout(timer)
     if (interval === null || wait === null) return
-    if (enabled() && Date.now() - lastInput < stopAfter)
+    if (dirty) wait = Math.max(250, nextChange - Date.now(), retryAt() - Date.now())
+    if (enabled() && (dirty || Date.now() - lastInput < stopAfter))
       timer = window.setTimeout(() => run('tick'), Math.min(wait, 2_147_483_647))
   }
   async function run(reason: Reason, event?: Event) {
-    if (session !== generation || !enabled() || pending || Date.now() - lastInput >= stopAfter) return
+    if (session !== generation || !enabled() || pending || (!dirty && Date.now() - lastInput >= stopAfter))
+      return
     // Keep a normal timer for a failed logout. A successful one retires
     // this generation even if React has not unmounted the page yet.
     if (signingOut) return schedule(interval)
     const wait = Math.max(retryAt(), reason === 'tick' ? (timing.nextAt ?? 0) : 0) - Date.now()
     if (wait > 0) return schedule(wait)
     clearTimeout(timer)
+    if (dirty) nextChange = Date.now() + 3000
+    dirty = false
     pending = true
     interrupted = false
     // An initially hidden/offline page still needs its first load when resumed.
@@ -158,6 +170,7 @@ export function poll(
   }
   const inputs = ['pointerdown', 'keydown', 'wheel'] as const
   for (const event of inputs) window.addEventListener(event, input, { passive: true, capture: true })
+  changes?.addEventListener('change', changed)
   document.addEventListener('visibilitychange', resume)
   window.addEventListener('blur', blur)
   window.addEventListener('focus', focus)
@@ -169,6 +182,7 @@ export function poll(
     stopped = true
     clearTimeout(timer)
     for (const event of inputs) window.removeEventListener(event, input, true)
+    changes?.removeEventListener('change', changed)
     document.removeEventListener('visibilitychange', resume)
     window.removeEventListener('blur', blur)
     window.removeEventListener('focus', focus)

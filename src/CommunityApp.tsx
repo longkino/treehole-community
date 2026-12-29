@@ -55,6 +55,7 @@ import { Toast } from './Toast'
 import { Detail, PostCard, Write, type DraftState, type Reactions } from './Posts'
 import { games } from './games/catalog.js'
 import { GameList, Play, useGameBests } from './Play'
+import { mergeLatest, useFeedStream, useNewPosts, type FeedHeads } from './live'
 import { useLiveRooms } from './LiveRooms'
 import { useLobbyScores } from './lobby'
 import Notifications from './Notifications'
@@ -310,7 +311,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
     [community.id, view, keyword, category, sort, refresh],
   )
   const load = useCallback(
-    async (previous?: VisibleFeed, onSuccess?: () => void) => {
+    async (previous?: VisibleFeed, onSuccess?: () => void, canApply?: () => boolean) => {
       if (view === 'games' || readingFeed.current) return
       if (feedTiming.limit.current || navigator.onLine === false) {
         fail({
@@ -341,9 +342,10 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
           params.set('offset', String(previous.posts.length + (previous.hotOverlap ?? 0)))
         }
         const result = await api<Feed>(communityPath(community.id) + '/posts?' + params)
-        if (request === readingFeed.current) {
+        if (request === readingFeed.current && (!canApply || canApply())) {
           const next = applyChanges(result, request, view, openDetail.current)
           setFeed((old) => {
+            if (canApply) return mergeLatest(old, next)
             if (!previous) return next
             const seen = new Set(old.posts.map((post) => post.id))
             const added = next.posts.filter((post) => !seen.has(post.id))
@@ -383,8 +385,8 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
     if (feedTiming.limit.current) fail({ message: '操作太快了，请稍后再试' })
     else if (navigator.onLine === false) fail({ message: '网络连接失败，请稍后重试' })
     let active = true
-    // Get the initial page once. Later wake events can reconcile the account,
-    // but only the reader chooses when to replace the list with page one.
+    // The live channel reconciles the latest feed independently. A generic
+    // focus or visibility event must not discard any manually loaded pages.
     const stop = poll(
       null,
       async (reason) => {
@@ -564,6 +566,41 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
   // Scores are a one-time read. Opening an invite must not reload them.
   const rooms = useLiveRooms(community, lobby && !panel)
   const scores = useLobbyScores(community, lobby, activity, !!panel)
+  const threadEvents = useMemo(() => new EventTarget(), [community.id])
+  const latest = view === 'home' && sort === 'latest' && !keyword
+  const updates = useNewPosts(
+    feedTiming,
+    feed.posts[0]?.id ?? 0,
+    !latest || !!panel || composing || !!query.trim() || !!error,
+    busy,
+    (canApply, success) => void load(undefined, success, canApply),
+  )
+  function reportHeads(heads: FeedHeads) {
+    if (latest) updates.announce(category ? (heads[category] ?? 0) : Math.max(0, ...Object.values(heads)))
+  }
+  const backup = useFeedStream(
+    community.id,
+    !inRoomFlow && view !== 'games' && !(firstInvite && panel === 'invite'),
+    (change) => {
+      if (change.type === 'heads') {
+        reportHeads(change.heads)
+      } else if (change.type === 'post') {
+        if (latest && (!category || category === change.category)) updates.announce(change.id)
+      } else if (change.type === 'removed') {
+        updates.cancel(change.id)
+        actions.remove(change.id)
+      } else if (change.type === 'thread') {
+        const { id, commentCount, likes } = change
+        if ((commentCount !== undefined || likes !== undefined) && feed.posts.some((p) => p.id === id))
+          actions.update({
+            id,
+            ...(commentCount !== undefined && { commentCount }),
+            ...(likes !== undefined && { likes }),
+          })
+        if (openDetail.current === id) threadEvents.dispatchEvent(new Event('change'))
+      }
+    },
+  )
   const present = () => {
     toggleSearch(true)
     requestAnimationFrame(() => find.current?.focus())
@@ -689,6 +726,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
             community={community}
             onOpen={actions.open}
             notify={notify}
+            onHeads={backup && latest ? reportHeads : undefined}
             paused={inRoomFlow || (lobby && !!panel)}
           />
           <Menu
@@ -854,6 +892,14 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
                     ))}
                   </Menu>
                 </div>
+                {updates.reveal && !busy && (
+                  <div className="live-notice" role="status">
+                    <Button className="button primary" onClick={updates.reveal} aria-controls="post-list">
+                      <ArrowUp size={16} />
+                      有新帖，点击查看
+                    </Button>
+                  </div>
+                )}
                 <div className="posts" id="post-list" aria-busy={busy}>
                   {!error?.more && retryFeed}
                   {feed.posts.map((post) => (
@@ -999,6 +1045,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
           {...actions}
           post={selected}
           onDraft={setDraft}
+          threadEvents={threadEvents}
           initialThread={selected.initialThread}
           deleted={selected.deleted}
           toast={toast}

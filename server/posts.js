@@ -209,13 +209,22 @@ async function react(db, userId, communityId, postId, action, body) {
   return { post: publicPost(item.results[0]) }
 }
 
-export async function handlePosts({ db, method, user, membership, communityId, path, params, body }) {
+export async function handlePosts({ db, method, user, membership, communityId, path, params, body, live }) {
+  const publish = (event) => live?.publish(communityId, user.id, event)
+  function replyChanged(id) {
+    if (!live) return
+    const row = db
+      .prepare('SELECT reply_count AS commentCount FROM posts WHERE id=? AND community_id=?')
+      .bind(id, communityId)
+      .first()
+    if (row) publish({ type: 'thread', id, commentCount: row.commentCount })
+  }
   if (path === 'posts' && method === 'GET') return listPosts(db, user.id, communityId, params)
   if (path === 'posts' && method === 'POST') {
     only(body, 'category', 'content', 'requestId')
     check(categories.has(body.category), 400, '请选择分类')
     const content = text(body.content, '正文', 2000, true)
-    const { id } = submitOnce(db, user.id, 'community/' + communityId, body.requestId, () =>
+    const { id, reused } = submitOnce(db, user.id, 'community/' + communityId, body.requestId, () =>
       db
         .prepare(
           `
@@ -232,6 +241,7 @@ export async function handlePosts({ db, method, user, membership, communityId, p
       409,
       '这次提交的内容已经改变，请重新编辑后发送',
     )
+    if (!reused) publish({ type: 'post', id, category: published.category })
     return { post: published }
   }
 
@@ -242,7 +252,9 @@ export async function handlePosts({ db, method, user, membership, communityId, p
     const commentId = match[2] ? Number(match[2]) : null
     check(Number.isSafeInteger(postId), 404, missing)
     check(!commentId || Number.isSafeInteger(commentId), 404, '这条评论已不存在')
-    return setEmoji(db, user.id, communityId, postId, commentId, body)
+    const result = setEmoji(db, user.id, communityId, postId, commentId, body)
+    publish({ type: 'thread', id: postId })
+    return result
   }
 
   const item = /^posts\/(\d+)(?:\/(like|save|comments|comments\/\d+))?$/.exec(path)
@@ -252,7 +264,9 @@ export async function handlePosts({ db, method, user, membership, communityId, p
   check(Number.isSafeInteger(postId), 404, missing)
   if (!action && method === 'GET') return detail(db, user.id, communityId, postId, params)
   if (method === 'POST' && ['like', 'save'].includes(action)) {
-    return react(db, user.id, communityId, postId, action, body)
+    const result = await react(db, user.id, communityId, postId, action, body)
+    if (action === 'like') publish({ type: 'thread', id: postId, likes: result.post.likes })
+    return result
   }
   if (!action && method === 'DELETE') {
     const deleted = await db
@@ -271,6 +285,7 @@ export async function handlePosts({ db, method, user, membership, communityId, p
       check(exists, 404, missing)
       throw new HttpError(403, '只能删除自己的树洞')
     }
+    publish({ type: 'removed', id: postId })
     return { ok: true }
   }
   await getPost(db, user.id, communityId, postId)
@@ -291,6 +306,7 @@ export async function handlePosts({ db, method, user, membership, communityId, p
     )
     check(inserted, 404, missing)
     let original
+    if (!inserted.reused) replyChanged(postId)
     if (inserted.reused) {
       original = await db
         .prepare(
@@ -325,6 +341,7 @@ export async function handlePosts({ db, method, user, membership, communityId, p
       .first()
     // If the first response was lost, an already absent reply is success.
     // Keep the ownership check for replies still attached to this post.
+    if (removed) replyChanged(postId)
     if (!removed) {
       const exists = await db
         .prepare('SELECT 1 FROM comments WHERE post_id = ? AND id = ?')

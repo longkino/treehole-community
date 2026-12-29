@@ -128,7 +128,7 @@ try {
   const home = Promise.all([observed('posts'), observed('notifications')])
   await page.goto(origin)
   await home
-  await check('home feed', '/api/me', alpha + '/posts', alpha + '/notifications')
+  await check('home feed', '/api/me', alpha + '/posts', alpha + '/notifications', 'WS ' + alpha + '/live')
   const shortcut = page.locator('.game-list .row-party')
   await shortcut.waitFor()
   await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 1200))
@@ -143,7 +143,7 @@ try {
   )
   await click('关闭')
   await page.locator('.game-dialog').waitFor({ state: 'detached' })
-  await check('resume feed badge', alpha + '/notifications')
+  await check('resume feed badge and subscription', alpha + '/notifications', 'WS ' + alpha + '/live')
   if (!baseline) {
     // A finger can start on the shortcut and slide off it. An abandoned
     // press must not leave the feed or its badge permanently suspended.

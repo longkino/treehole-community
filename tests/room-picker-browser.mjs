@@ -16,7 +16,9 @@ const p = await browser.newPage({ locale: 'zh-CN', hasTouch: true, viewport: { w
 const errors = [],
   wires = []
 p.on('pageerror', (e) => errors.push(e.name))
-p.on('websocket', (w) => wires.push(new URL(w.url()).pathname.split('/').at(-1)))
+p.on('websocket', (w) => {
+  if (w.url().includes('/play/')) wires.push(new URL(w.url()).pathname.split('/').at(-1))
+})
 await p.route('**/*', (r) => (new URL(r.request().url()).origin === origin ? r.continue() : r.abort()))
 try {
   const response = await p.request.post(origin + '/api/register', {

@@ -29,7 +29,9 @@ const sockets = [],
   errors = []
 let holdOther
 p.on('pageerror', (e) => errors.push(e.message))
-p.on('websocket', (w) => sockets.push(new URL(w.url()).pathname))
+p.on('websocket', (w) => {
+  if (w.url().includes('/play/')) sockets.push(new URL(w.url()).pathname)
+})
 await p.route('**/*', async (r) => {
   const u = new URL(r.request().url())
   if (u.origin !== origin) return r.abort()

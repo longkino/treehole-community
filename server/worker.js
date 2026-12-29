@@ -4,6 +4,7 @@ import { checkSeats, groupRoomTraffic, groupScores, saveBests } from './room-bat
 import { GameSeats } from './seats.js'
 import api from './api.js'
 import { Room, authorize, resolveSeat } from './room.js'
+import { isLive, liveChannel, subscription } from './live.js'
 import { sessionKey } from './accounts.js'
 import { Lobby } from './lobby.js'
 import { recordBest } from './records.js'
@@ -24,7 +25,8 @@ export default {
     const early = await protect(request, env)
     if (early) return early
     const db = store(env)
-    if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return db.fetch(request)
+    if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket' || isLive(new URL(request.url).pathname))
+      return db.fetch(request)
     const info = await db.seat(
       request.url,
       request.headers.get('cookie'),
@@ -64,9 +66,39 @@ export class CommunityStore extends DurableObject {
     this.db = openCloudDatabase(ctx.storage, env.INITIAL_POST_ADMIN)
     this.lobby = new Lobby()
     this.seats = new GameSeats()
+    this.live = liveChannel(
+      this.db,
+      (tag) => ctx.getWebSockets(tag),
+      (ws) => ws.deserializeAttachment(),
+    )
   }
-  fetch(request) {
-    return api.fetch(request, { DB: this.db, CREATION_INVITES: this.env.CREATION_INVITES, LOBBY: this.lobby })
+  async fetch(request) {
+    if (isLive(new URL(request.url).pathname)) {
+      const sub = await subscription(request, this.db)
+      if (!sub) return new Response('Forbidden', { status: 403 })
+      const [client, server] = Object.values(new WebSocketPair())
+      const accepted = this.live.attach(server, sub, (ws, tags, attachment) => {
+        this.ctx.acceptWebSocket(ws, tags)
+        ws.serializeAttachment(attachment)
+      })
+      if (!accepted) return new Response('Too many connections', { status: 429 })
+      return upgraded(request, client)
+    }
+    return api.fetch(request, {
+      DB: this.db,
+      CREATION_INVITES: this.env.CREATION_INVITES,
+      LOBBY: this.lobby,
+      LIVE: this.live,
+    })
+  }
+  webSocketMessage(ws) {
+    ws.close(1008)
+  }
+  webSocketClose(ws, code) {
+    if (ws.readyState < 2) ws.close(code === 1000 ? code : 1001)
+  }
+  webSocketError(ws) {
+    ws.close(1011)
   }
   updateRoom(community, game, room, count) {
     this.lobby.update(community, game, room, count)

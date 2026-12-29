@@ -473,7 +473,13 @@ function handlesThreadRefresh(event?: Event) {
 
 export function Detail(
   props: Actions &
-    DraftEditor & { close: () => void; initialThread?: Thread; deleted?: boolean; toast: string },
+    DraftEditor & {
+      threadEvents: EventTarget
+      close: () => void
+      initialThread?: Thread
+      deleted?: boolean
+      toast: string
+    },
 ) {
   const offline = useOffline()
   const { post, community, close, update, initialThread } = props
@@ -624,12 +630,13 @@ export function Detail(
       },
       !!refresh || !initialThread,
       { retryAt: 0, limit },
+      props.threadEvents,
     )
     return () => {
       active = false
       stop()
     }
-  }, [url, refresh, gone, cursor, reactions])
+  }, [url, refresh, gone, cursor, reactions, props.threadEvents])
   const replyLimit = useSubmitLimit(url + '/comments')
   async function submit(e: FormEvent) {
     e.preventDefault()

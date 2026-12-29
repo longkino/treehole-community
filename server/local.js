@@ -6,6 +6,7 @@ import { Readable } from 'node:stream'
 import { fileURLToPath } from 'node:url'
 import api from './api.js'
 import { attachGames } from './node-games.js'
+import { nodeChannel } from './live.js'
 import { Lobby } from './lobby.js'
 import { openDatabase } from './sqlite.js'
 
@@ -53,6 +54,7 @@ export function createLocalServer(options = {}) {
           .join(',')
       : process.env.CREATION_INVITES,
   }
+  env.LIVE = nodeChannel(env.DB)
   const server = createServer(async (req, res) => {
     try {
       const url = new URL('http://' + req.headers.host + req.url)

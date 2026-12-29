@@ -168,7 +168,13 @@ try {
   await follow('#play/0/party/1')
   await follow('#play/1/unknown/1')
   await follow('#play/9999999999999999/party/1')
-  await check('invalid links use ordinary home', 'me', beta + '/posts', beta + '/notifications')
+  await check(
+    'invalid links use ordinary home',
+    'me',
+    beta + '/posts',
+    beta + '/notifications',
+    'WS ' + beta + '/live',
+  )
   assert.equal(new URL(page.url()).hash, '')
   assert.equal(await page.locator('.modal[data-open]').count(), 0)
 

@@ -35,6 +35,7 @@ const writes = [
 ]
 const actions = [
   ['GET', '/api/me', 200],
+  ['GET', prefix + 'live', 404],
   ...reads.map((path) => ['GET', prefix + path, 401]),
   ...writes.map((path) => ['POST', path, 415]),
   ['DELETE', prefix + 'posts/12', 415],

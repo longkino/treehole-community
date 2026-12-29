@@ -20,7 +20,9 @@ const cdp = await p.context().newCDPSession(p)
 p.setDefaultTimeout(20000)
 await p.route('**/*', (r) => (new URL(r.request().url()).origin === origin ? r.continue() : r.abort()))
 const wires = []
-p.on('websocket', (w) => wires.push(new URL(w.url()).pathname.split('/').at(-1)))
+p.on('websocket', (w) => {
+  if (w.url().includes('/play/')) wires.push(new URL(w.url()).pathname.split('/').at(-1))
+})
 const key = (k) => p.keyboard.press(k)
 async function frame(width, height, z, mobile = false) {
   await cdp.send('Emulation.setDeviceMetricsOverride', {

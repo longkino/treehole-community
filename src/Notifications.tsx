@@ -1,5 +1,5 @@
 import { Button, RetryButton } from './controls'
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import { Bell, CheckCheck, Heart, MessageCircle, UserPlus } from 'lucide-react'
 import { AvatarArt } from './art'
 import { AdminBadge, memberName } from './ui'
@@ -20,6 +20,7 @@ import {
   type Post,
   type Thread,
 } from './model'
+import type { FeedHeads } from './live'
 import './notifications.css'
 
 const events = {
@@ -58,6 +59,7 @@ function reconcileRead(inbox: Inbox, { ids, allRead }: Receipts, filtered: boole
 type Props = {
   community: Community
   paused: boolean
+  onHeads?: (heads: FeedHeads) => void
   onOpen: (post: Post, initial: Thread) => void
   notify: (message: string) => void
 }
@@ -67,7 +69,10 @@ export default function Notifications(props: Props) {
   return <InboxMenu key={props.community.id + '/' + props.community.alias} {...props} />
 }
 
-function InboxMenu({ community, onOpen, notify, paused }: Props) {
+function InboxMenu({ community, onOpen, notify, paused, onHeads }: Props) {
+  // If a network blocks WebSocket upgrades, piggyback on the normal badge
+  // cadence. A change of transport never restarts that timer.
+  const backup = useEffectEvent(() => onHeads)
   const path = communityPath(community.id)
   const [limitedUntil] = useState(() => requestLimit(path + '/notifications'))
   const [readDeadline] = useState(() => requestLimit(path + '/notifications/read'))
@@ -151,10 +156,14 @@ function InboxMenu({ community, onOpen, notify, paused }: Props) {
       pending.current = badge ? 'badge' : 'load'
       pendingFilter.current = filtered
       try {
-        const next = await api<Inbox>(
-          path + '/notifications' + (badge ? '?badge=1' : filtered ? '?unread=1' : ''),
+        const report = badge ? backup() : undefined
+        const next = await api<Inbox & { heads?: FeedHeads }>(
+          path +
+            '/notifications' +
+            (badge ? '?badge=1' + (report ? '&heads=1' : '') : filtered ? '?unread=1' : ''),
         )
         if (request === version.current) {
+          if (next.heads) report?.(next.heads)
           unreadOnly.current = filtered
           timing.current.nextAt = Date.now() + 20_000
           // A badge has no row IDs to reconcile against a concurrent receipt.
