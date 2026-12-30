@@ -27,7 +27,8 @@ import { Button, TextArea } from './controls'
 import { Modal } from './ui'
 import { InstallButton } from './Install'
 import { ThemeMenu } from './Theme'
-import { ThemeMark, useConfluence } from './Appearance'
+import { ThemeMark, useTheme } from './Appearance'
+import { JiraBossCover } from './JiraChrome'
 
 const narrow = matchMedia('(max-width: 840px)')
 function subscribe(callback: () => void) {
@@ -35,6 +36,9 @@ function subscribe(callback: () => void) {
   return () => narrow.removeEventListener('change', callback)
 }
 const compact = () => narrow.matches
+export function useMobile() {
+  return useSyncExternalStore(subscribe, compact)
+}
 
 // The small terminal companion is drawn on a 26 x 22 pixel grid.
 export function Sprout() {
@@ -66,7 +70,9 @@ export function Folder({ name, children }: { name: string; children: ReactNode }
 }
 
 function Scratch({ close }: { close: () => void }) {
-  const wiki = useConfluence()
+  const theme = useTheme()
+  const wiki = theme === 'confluence'
+  const isJira = theme === 'jira'
   const [notes, setNotes] = useState<string[]>([])
   const [draft, edit] = useState('')
   const field = useRef<HTMLTextAreaElement>(null)
@@ -91,20 +97,26 @@ function Scratch({ close }: { close: () => void }) {
     }
   }, [focus, y])
   return createPortal(
-    <div className="scratch">
+    <div className={'scratch' + (isJira ? ' scratch-stealth' : '')}>
       <div className="desk-bar">
-        <FileText size={17} /> <strong>本地便签</strong>
+        {isJira ? <ThemeMark theme="jira" size={18} /> : <FileText size={17} />}{' '}
+        <strong>{isJira ? 'Sprint 42 · Core Platform - Jira' : '本地便签'}</strong>
         <Button className="tool exit-note" aria-label="返回工作区" data-hint="返回工作区 · F8" onClick={close}>
           <SquareTerminal size={18} />
           <kbd>F8</kbd>
         </Button>
       </div>
       <div className="scratch-body">
-        <section className="start-center">
-          <h1>{wiki ? '工作笔记' : '今天想做点什么？'}</h1>
-          <div className="scratch-project">
-            <FolderClosed size={16} /> workspace
-          </div>
+        {isJira && <JiraBossCover />}
+        <section className={isJira ? 'scratch-notes-dock' : 'start-center'}>
+          {!isJira && (
+            <>
+              <h1>{wiki ? '工作笔记' : '今天想做点什么？'}</h1>
+              <div className="scratch-project">
+                <FolderClosed size={16} /> workspace
+              </div>
+            </>
+          )}
           {notes.map((note, i) => (
             <div key={i} className="scratch-line">
               <Check size={16} />
@@ -121,7 +133,7 @@ function Scratch({ close }: { close: () => void }) {
           <div className="prompt">
             <TextArea
               ref={field}
-              rows={3}
+              rows={isJira ? 2 : 3}
               placeholder="记录待办事项或工作笔记"
               aria-label="本地便签"
               value={draft}
@@ -171,7 +183,9 @@ export function ScratchLayer({ children }: { children: ReactNode }) {
           document.querySelector<HTMLButtonElement>('.scratch .send')?.click()
         }
       }
-      if (e.type === 'keydown' && e.key === 'F8' && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      const toggleF8 = e.key === 'F8' && !e.altKey && !e.ctrlKey && !e.metaKey
+      const toggleAltTick = e.altKey && e.code === 'Backquote' && !e.ctrlKey && !e.metaKey
+      if (e.type === 'keydown' && (toggleF8 || toggleAltTick) && !e.repeat) {
         e.preventDefault()
         e.stopImmediatePropagation()
         showNotes((previous) => !previous)
@@ -196,6 +210,7 @@ type Props = {
   rail: ReactNode
   nav?: ReactNode
   heading: ReactNode
+  topStart?: ReactNode
   tools?: ReactNode
   finder?: ReactNode
   children: ReactNode
@@ -204,9 +219,22 @@ type Props = {
   extra?: ReactNode
 }
 
-export function Workspace({ rail, nav, heading, tools, finder, children, searching, entry, extra }: Props) {
-  const wiki = useConfluence()
-  const mobile = useSyncExternalStore(subscribe, compact)
+export function Workspace({
+  rail,
+  nav,
+  heading,
+  topStart,
+  tools,
+  finder,
+  children,
+  searching,
+  entry,
+  extra,
+}: Props) {
+  const theme = useTheme()
+  const wiki = theme === 'confluence'
+  const isJira = theme === 'jira'
+  const mobile = useMobile()
   const [folded, fold] = useState(false)
   const [drawer, setDrawer] = useState(false)
   const showNotes = useContext(OpenScratch)
@@ -238,6 +266,15 @@ export function Workspace({ rail, nav, heading, tools, finder, children, searchi
       }}
     >
       <div className="rail-scroll">
+        {isJira && (
+          <div className="jr-project-card" aria-hidden="true">
+            <span className="jr-project-avatar">C</span>
+            <div>
+              <strong>Core Platform</strong>
+              <small>Software project</small>
+            </div>
+          </div>
+        )}
         {visible && nav}
         {rail}
       </div>
@@ -248,6 +285,11 @@ export function Workspace({ rail, nav, heading, tools, finder, children, searchi
         </Button>
         {extra}
         {mobile && !entry && <InstallButton className="rail-link" />}
+        {isJira && (
+          <div className="jr-sidebar-footer" aria-hidden="true">
+            You&apos;re in a company-managed project
+          </div>
+        )}
       </div>
     </div>
   )
@@ -255,10 +297,10 @@ export function Workspace({ rail, nav, heading, tools, finder, children, searchi
     <div className={'workspace' + (visible ? ' expanded' : '') + (entry ? ' welcome' : '')}>
       {visible && (
         <aside className="rail">
-          {!wiki && (
+          {!wiki && !isJira && (
             <div className="desk-bar rail-head">
               <span className="rail-brand">
-                <ThemeMark wiki={false} size={23} />
+                <ThemeMark theme={theme} size={23} />
                 Codex
               </span>
               {sideToggle}
@@ -269,11 +311,12 @@ export function Workspace({ rail, nav, heading, tools, finder, children, searchi
       )}
       <header className="topbar">
         <div className={'desk-bar top-inner ' + (searching ? 'searching' : '')}>
-          {(!visible || wiki) && sideToggle}
+          {(!visible || wiki || isJira) && sideToggle}
+          {isJira && topStart}
           {wiki && !entry && <div className="wiki-switch">{heading}</div>}
-          {(wiki || !visible) && (
+          {(wiki || (!visible && !isJira)) && (
             <div className={wiki ? 'wiki-brand' : 'compact-brand'}>
-              <ThemeMark wiki={wiki} size={wiki ? 24 : 20} />
+              <ThemeMark theme={theme} size={wiki ? 24 : 20} />
               {wiki && <span>Confluence</span>}
             </div>
           )}
@@ -285,7 +328,7 @@ export function Workspace({ rail, nav, heading, tools, finder, children, searchi
               className="tool terminal-toggle"
               aria-label="本地便签"
               aria-keyshortcuts="F8"
-              data-hint="本地便签 · F8"
+              data-hint="本地便签 · F8 / Alt+`"
               onClick={showNotes}
             >
               <SquareTerminal size={18} />
@@ -307,7 +350,7 @@ export function Workspace({ rail, nav, heading, tools, finder, children, searchi
         <Modal title="快捷键" close={() => setHelp(false)} kind="shortcuts-dialog">
           <div className="shortcut-list">
             <div>
-              切换本地便签<kbd>F8</kbd>
+              切换本地便签<kbd>F8 / Alt + `</kbd>
             </div>
             {!entry && (
               <div>

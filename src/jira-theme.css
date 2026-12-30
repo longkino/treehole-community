@@ -1,0 +1,1020 @@
+/* Atlassian Jira Cloud stealth theme */
+:root[data-theme='jira'] {
+  color-scheme: light;
+  --ink: #172b4d;
+  --muted: #626f86;
+  --primary: #0c66e4;
+  --accent-ink: #0055cc;
+  --line: #dfe1e6;
+  --accent: #0c66e4;
+  --tint: #e9f2ff;
+  background: #ffffff;
+  color: var(--ink);
+}
+
+:root[data-theme='jira'] body {
+  background: #ffffff;
+  color: #172b4d;
+}
+
+:root[data-theme='jira'] a {
+  color: #0c66e4;
+}
+
+:root[data-theme='jira'] .workspace {
+  --bar: 48px;
+  --measure: 940px;
+  background: #ffffff;
+  color: #172b4d;
+}
+
+:root[data-theme='jira'] .workspace.expanded {
+  --rail: 256px;
+}
+
+/* Global full-width 48px Atlassian topbar */
+:root[data-theme='jira'] .workspace .topbar {
+  margin-left: calc(0px - var(--rail));
+  z-index: 30;
+  background: #ffffff;
+  border-bottom: 1px solid #dfe1e6;
+  color: #172b4d;
+}
+
+:root[data-theme='jira'] .top-inner {
+  height: 48px;
+  min-height: 48px;
+  padding-inline: 12px;
+  gap: 8px;
+}
+
+:root[data-theme='jira'] .communities .menu-toggle {
+  max-width: 148px;
+  padding: 4px 6px;
+}
+
+:root[data-theme='jira'] .jr-topnav {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+:root[data-theme='jira'] .jr-appswitcher {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: #44546f;
+  fill: currentColor;
+  border-radius: 3px;
+}
+
+:root[data-theme='jira'] .jr-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #172b4d;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+
+:root[data-theme='jira'] .jr-brand strong {
+  font-weight: 700;
+}
+
+:root[data-theme='jira'] .jr-nav-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #44546f;
+  white-space: nowrap;
+}
+
+@media (max-width: 1080px) {
+  :root[data-theme='jira'] .jr-nav-links {
+    display: none;
+  }
+
+  :root[data-theme='jira'] .communities .menu-toggle {
+    max-width: 112px;
+  }
+}
+
+@media (max-width: 480px) {
+  :root[data-theme='jira'] .jr-brand strong {
+    display: none;
+  }
+
+  :root[data-theme='jira'] .communities .menu-toggle {
+    max-width: 72px;
+  }
+
+  :root[data-theme='jira'] .right-tools {
+    gap: 2px;
+  }
+}
+
+:root[data-theme='jira'] .jr-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+:root[data-theme='jira'] .jr-create-mobile {
+  margin-left: 0;
+}
+
+:root[data-theme='jira'] .jr-nav-links > span {
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 8px;
+}
+
+:root[data-theme='jira'] .jr-nav-links > span.active {
+  color: #0c66e4;
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 #0c66e4;
+}
+
+:root[data-theme='jira'] .jr-create-btn,
+:root[data-theme='jira'] .button.primary {
+  background: #0c66e4;
+  border: 0;
+  border-radius: 3px;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+:root[data-theme='jira'] .jr-create-btn {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  margin-left: 6px;
+}
+
+:root[data-theme='jira'] .jr-create-btn:hover:not(:disabled),
+:root[data-theme='jira'] .button.primary:hover:not(:disabled) {
+  background: #0055cc;
+}
+
+/* Project sidebar below topbar */
+:root[data-theme='jira'] .workspace .rail {
+  top: var(--bar);
+  background: #f7f8f9;
+  border-right: 1px solid #dfe1e6;
+  z-index: 15;
+}
+
+@media (min-width: 1081px) {
+  :root[data-theme='jira'] .search {
+    min-width: 220px;
+  }
+}
+
+:root[data-theme='jira'] .rail-dialog {
+  background: #f7f8f9;
+  border-right: 1px solid #dfe1e6;
+  color: #172b4d;
+}
+
+:root[data-theme='jira'] .jr-project-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 10px;
+  border-bottom: 1px solid #dfe1e6;
+  margin-bottom: 6px;
+}
+
+:root[data-theme='jira'] .jr-project-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 3px;
+  background: #0c66e4;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+:root[data-theme='jira'] .jr-project-card strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #172b4d;
+  line-height: 1.25;
+}
+
+:root[data-theme='jira'] .jr-project-card small {
+  display: block;
+  font-size: 11px;
+  color: #626f86;
+}
+
+:root[data-theme='jira'] .rail-link,
+:root[data-theme='jira'] .rail-content nav button,
+:root[data-theme='jira'] .folder {
+  color: #44546f;
+  border-radius: 3px;
+  font-size: 13px;
+}
+
+:root[data-theme='jira'] .rail-link:hover,
+:root[data-theme='jira'] .rail-content nav button:hover,
+:root[data-theme='jira'] .folder:hover {
+  background: rgba(9, 30, 66, 0.06);
+  color: #172b4d;
+}
+
+:root[data-theme='jira'] .rail-link.active,
+:root[data-theme='jira'] .rail-content nav button.active {
+  background: #e9f2ff;
+  color: #0c66e4;
+  font-weight: 600;
+  border-radius: 3px;
+  box-shadow: inset 3px 0 0 #0c66e4;
+}
+
+:root[data-theme='jira'] .rail-caption {
+  color: #626f86;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+:root[data-theme='jira'] .jr-sidebar-footer {
+  padding: 6px 12px 2px;
+  font-size: 11px;
+  color: #626f86;
+  line-height: 1.4;
+}
+
+:root[data-theme='jira'] .tool,
+:root[data-theme='jira'] .more-start .menu-toggle,
+:root[data-theme='jira'] .communities .menu-toggle {
+  color: #44546f;
+  border-radius: 3px;
+}
+
+:root[data-theme='jira'] .tool:hover,
+:root[data-theme='jira'] .more-start .menu-toggle:hover,
+:root[data-theme='jira'] .communities .menu-toggle:hover {
+  background: rgba(9, 30, 66, 0.06);
+  color: #172b4d;
+}
+
+:root[data-theme='jira'] .search {
+  background: #ffffff;
+  border: 1px solid #8590a2;
+  border-radius: 3px;
+  color: #172b4d;
+  height: 32px;
+}
+
+:root[data-theme='jira'] .search:focus-within {
+  border-color: #0c66e4;
+  box-shadow: 0 0 0 1px #0c66e4;
+}
+
+:root[data-theme='jira'] .search input::placeholder {
+  color: #626f86;
+}
+
+:root[data-theme='jira'] .search kbd {
+  background: #f1f2f4;
+  border-color: #dfe1e6;
+  color: #44546f;
+  border-radius: 3px;
+}
+
+/* Feed header */
+:root[data-theme='jira'] .page {
+  padding-top: 18px;
+  padding-bottom: 40px;
+}
+
+:root[data-theme='jira'] .jr-feed-header {
+  margin-bottom: 12px;
+}
+
+:root[data-theme='jira'] .jr-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #626f86;
+  margin-bottom: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+:root[data-theme='jira'] .jr-space-crumb {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:root[data-theme='jira'] .jr-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+:root[data-theme='jira'] .jr-head-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+:root[data-theme='jira'] .jr-head-title h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: #172b4d;
+  letter-spacing: -0.01em;
+}
+
+:root[data-theme='jira'] .jr-sprint-pill {
+  background: #e9f2ff;
+  color: #0055cc;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+:root[data-theme='jira'] .jr-btn-sec {
+  background: #f1f2f4;
+  color: #172b4d;
+  border: 1px solid #dfe1e6;
+  border-radius: 3px;
+  height: 32px;
+  padding: 0 11px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+:root[data-theme='jira'] .jr-btn-sec:hover {
+  background: #dcdfe4;
+}
+
+:root[data-theme='jira'] .jr-jql-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid #dfe1e6;
+  border-radius: 3px;
+  background: #f7f8f9;
+  font-size: 12px;
+  color: #44546f;
+  overflow: hidden;
+}
+
+:root[data-theme='jira'] .jr-jql-chip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:root[data-theme='jira'] .jr-jql-chip b {
+  font-family: inherit;
+  color: #0c66e4;
+  margin-right: 6px;
+}
+
+:root[data-theme='jira'] .jr-jql-count {
+  color: #626f86;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Inline Issue Key + Type + Priority + Status Lozenge */
+:root[data-theme='jira'] .jr-meta-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+:root[data-theme='jira'] .jr-ico,
+:root[data-theme='jira'] .jr-prio {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+:root[data-theme='jira'] .jr-key {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #0c66e4;
+}
+
+:root[data-theme='jira'] .jr-lozenge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 3px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 1.5;
+}
+
+:root[data-theme='jira'] .jr-loz-todo {
+  background: #dfe1e6;
+  color: #44546f;
+}
+
+:root[data-theme='jira'] .jr-loz-progress {
+  background: #e9f2ff;
+  color: #0055cc;
+}
+
+:root[data-theme='jira'] .jr-loz-review {
+  background: #f3f0ff;
+  color: #5e4db2;
+}
+
+:root[data-theme='jira'] .jr-loz-done {
+  background: #dcfff1;
+  color: #216e4e;
+}
+
+/* Filters */
+:root[data-theme='jira'] .filters {
+  border-bottom: 1px solid #dfe1e6;
+  padding-bottom: 10px;
+  margin-bottom: 0;
+}
+
+:root[data-theme='jira'] .pills button {
+  background: #f1f2f4;
+  border: 1px solid #dfe1e6;
+  color: #44546f;
+  border-radius: 3px;
+  font-size: 12px;
+  padding: 4px 10px;
+}
+
+:root[data-theme='jira'] .pills button:hover {
+  background: #dcdfe4;
+  color: #172b4d;
+}
+
+:root[data-theme='jira'] .pills button[aria-pressed='true'] {
+  background: #e9f2ff;
+  border-color: #0c66e4;
+  color: #0c66e4;
+  font-weight: 600;
+}
+
+:root[data-theme='jira'] .feed-refresh,
+:root[data-theme='jira'] .sort .menu-toggle {
+  background: #f1f2f4;
+  border: 1px solid #dfe1e6;
+  border-radius: 3px;
+  color: #172b4d;
+}
+
+/* Issue rows */
+:root[data-theme='jira'] .feed .post {
+  background: #ffffff;
+  border: 0;
+  border-bottom: 1px solid #dfe1e6;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 13px 12px;
+  margin: 0;
+}
+
+@media (min-width: 841px) {
+  :root[data-theme='jira'] .workspace .posts .post {
+    padding: 13px 14px 13px 44px;
+    position: relative;
+  }
+
+  :root[data-theme='jira'] .workspace .posts .post > .open-session {
+    left: 12px;
+    top: 15px;
+    width: 24px;
+    height: 24px;
+    color: #0c66e4;
+  }
+}
+
+:root[data-theme='jira'] .feed .post:hover {
+  background: #f7f8f9;
+}
+
+:root[data-theme='jira'] .writer {
+  gap: 10px;
+}
+
+:root[data-theme='jira'] .writer-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: #172b4d;
+  font-size: 13px;
+}
+
+:root[data-theme='jira'] .writer-name small {
+  background: #e9f2ff;
+  color: #0055cc;
+  border-radius: 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 0 5px;
+}
+
+:root[data-theme='jira'] .stamp {
+  color: #626f86;
+  font-size: 12px;
+}
+
+:root[data-theme='jira'] .post-actions button {
+  border-radius: 3px;
+  color: #626f86;
+}
+
+:root[data-theme='jira'] .post-actions button:hover {
+  background: rgba(9, 30, 66, 0.06);
+  color: #172b4d;
+}
+
+:root[data-theme='jira'] .post-actions button[aria-pressed='true'] {
+  color: #0c66e4;
+}
+
+/* Fullscreen Thread / Ticket Detail View */
+:root[data-theme='jira'] .modal-overlay:has(> .thread-view) {
+  background: #ffffff;
+}
+
+:root[data-theme='jira'] .modal.thread-view[data-open] {
+  grid-template-columns: 300px minmax(0, 1fr);
+  background: #ffffff;
+  color: #172b4d;
+  overflow: hidden;
+}
+
+:root[data-theme='jira'] .modal.thread-view.cx-collapsed[data-open] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:root[data-theme='jira'] .thread-view .thread-nav {
+  width: 300px;
+  min-width: 300px;
+  background: #f7f8f9;
+  border-right: 1px solid #dfe1e6;
+  color: #172b4d;
+  padding: 0 10px;
+}
+
+:root[data-theme='jira'] .thread-nav .cx-window {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 48px;
+  padding-inline: 7px 4px;
+  background: #f7f8f9;
+  border-bottom: 1px solid #dfe1e6;
+  color: #172b4d;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+:root[data-theme='jira'] .thread-nav .cx-window > span {
+  flex: 1;
+}
+
+:root[data-theme='jira'] .thread-nav .thread-actions {
+  display: grid;
+  gap: 2px;
+  margin: 8px 0 6px;
+}
+
+:root[data-theme='jira'] .thread-nav .rail-caption {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  margin: 10px 4px 4px 8px;
+}
+
+:root[data-theme='jira'] .thread-nav .rail-caption > .menu {
+  margin-left: auto;
+}
+
+:root[data-theme='jira'] .thread-nav .rail-caption .tool,
+:root[data-theme='jira'] .thread-nav .rail-caption .menu-toggle {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  color: #44546f;
+}
+
+:root[data-theme='jira'] .thread-nav .page-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #8590a2;
+  border-radius: 3px;
+  padding: 0 8px;
+  height: 32px;
+}
+
+:root[data-theme='jira'] .thread-nav .cx-settings {
+  color: #44546f;
+  margin: 8px 4px;
+  justify-content: flex-start;
+  padding: 8px 10px;
+  border-radius: 3px;
+}
+
+:root[data-theme='jira'] .thread-nav .cx-settings:hover {
+  background: rgba(9, 30, 66, 0.06);
+}
+
+:root[data-theme='jira'] .thread-view .modal-heading {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: none;
+  height: 48px;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 20px;
+  background: #ffffff;
+  border-bottom: 1px solid #dfe1e6;
+  color: #172b4d;
+}
+
+:root[data-theme='jira'] .thread-view .thread-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+:root[data-theme='jira'] .thread-view .thread-title h2 {
+  color: #172b4d;
+  margin: 0;
+}
+
+:root[data-theme='jira'] .thread-view .thread-title span {
+  color: #626f86;
+}
+
+:root[data-theme='jira'] .thread-view .chat-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+:root[data-theme='jira'] .thread-view .modal-box {
+  background: #ffffff;
+  color: #172b4d;
+}
+
+:root[data-theme='jira'] .thread-view .conversation {
+  width: 100%;
+  max-width: 920px;
+  margin-inline: auto;
+  padding: 18px 20px;
+}
+
+:root[data-theme='jira'] .thread-view .conversation h3 {
+  color: #172b4d;
+  border-bottom: 1px solid #dfe1e6;
+  padding-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+:root[data-theme='jira'] .thread-view .reply {
+  background: #f7f8f9;
+  border: 1px solid #dfe1e6;
+  border-left: 3px solid #0c66e4;
+  border-radius: 3px;
+  padding: 12px 14px;
+  margin-top: 10px;
+}
+
+:root[data-theme='jira'] .thread-view .comment-form {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  background: #f7f8f9;
+  border: 1px solid #dfe1e6;
+  border-radius: 3px;
+  padding: 10px 14px;
+  gap: 10px;
+}
+
+:root[data-theme='jira'] .thread-view .comment-form textarea {
+  flex: 1;
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #8590a2;
+  border-radius: 3px;
+  color: #172b4d;
+  padding: 8px 10px;
+}
+
+:root[data-theme='jira'] .thread-view .comment-form textarea:focus {
+  border-color: #0c66e4;
+  outline: none;
+  box-shadow: 0 0 0 1px #0c66e4;
+}
+
+:root[data-theme='jira'] .thread-view .comment-form .button.primary {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 3px;
+}
+
+/* F8 Boss Key: Sprint 42 Burndown + Kanban Cover */
+:root[data-theme='jira'] .scratch.scratch-stealth {
+  background: #f7f8f9;
+  color: #172b4d;
+}
+
+:root[data-theme='jira'] .scratch.scratch-stealth .desk-bar {
+  background: #ffffff;
+  border-bottom: 1px solid #dfe1e6;
+  color: #172b4d;
+}
+
+:root[data-theme='jira'] .scratch.scratch-stealth .scratch-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 16px 32px;
+}
+
+:root[data-theme='jira'] .jr-boss-cover {
+  width: 100%;
+  max-width: 920px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+:root[data-theme='jira'] .jr-boss-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+:root[data-theme='jira'] .jr-boss-crumb {
+  font-size: 12px;
+  color: #626f86;
+  margin-bottom: 2px;
+}
+
+:root[data-theme='jira'] .jr-boss-head h2 {
+  margin: 0;
+  font-size: 20px;
+  color: #172b4d;
+}
+
+:root[data-theme='jira'] .jr-boss-pills {
+  display: flex;
+  gap: 6px;
+}
+
+:root[data-theme='jira'] .jr-burndown-card {
+  background: #ffffff;
+  border: 1px solid #dfe1e6;
+  border-radius: 3px;
+  padding: 12px 14px;
+}
+
+:root[data-theme='jira'] .jr-bd-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #626f86;
+  margin-bottom: 6px;
+}
+
+:root[data-theme='jira'] .jr-bd-title strong {
+  color: #172b4d;
+  font-size: 13px;
+}
+
+:root[data-theme='jira'] .jr-bd-title span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+:root[data-theme='jira'] .jr-dot-guide,
+:root[data-theme='jira'] .jr-dot-actual {
+  display: inline-block;
+  width: 10px;
+  height: 2px;
+  margin-right: -4px;
+}
+
+:root[data-theme='jira'] .jr-dot-guide {
+  background: #8590a2;
+}
+
+:root[data-theme='jira'] .jr-dot-actual {
+  background: #e5493a;
+}
+
+:root[data-theme='jira'] .jr-bd-svg {
+  width: 100%;
+  height: 110px;
+  display: block;
+}
+
+:root[data-theme='jira'] .jr-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+:root[data-theme='jira'] .jr-col {
+  background: #f1f2f4;
+  border-radius: 3px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+:root[data-theme='jira'] .jr-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: #626f86;
+  letter-spacing: 0.04em;
+  padding-inline: 2px;
+}
+
+:root[data-theme='jira'] .jr-col-head b {
+  background: #dfe1e6;
+  color: #44546f;
+  padding: 0 6px;
+  border-radius: 999px;
+}
+
+:root[data-theme='jira'] .jr-card {
+  background: #ffffff;
+  border: 1px solid #dfe1e6;
+  border-radius: 3px;
+  padding: 10px;
+  box-shadow: 0 1px 1px rgba(9, 30, 66, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+:root[data-theme='jira'] .jr-card-title {
+  font-size: 12.5px;
+  color: #172b4d;
+  line-height: 1.4;
+}
+
+:root[data-theme='jira'] .jr-epic {
+  align-self: flex-start;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+  letter-spacing: 0.03em;
+}
+
+:root[data-theme='jira'] .jr-epic-blue {
+  background: #e9f2ff;
+  color: #0055cc;
+}
+
+:root[data-theme='jira'] .jr-epic-purple {
+  background: #f3f0ff;
+  color: #5e4db2;
+}
+
+:root[data-theme='jira'] .jr-epic-green {
+  background: #dcfff1;
+  color: #216e4e;
+}
+
+:root[data-theme='jira'] .jr-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+:root[data-theme='jira'] .jr-pts {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  background: #dfe1e6;
+  color: #44546f;
+  padding: 0 6px;
+  border-radius: 999px;
+}
+
+:root[data-theme='jira'] .scratch-notes-dock {
+  width: 100%;
+  max-width: 920px;
+  margin-inline: auto;
+}
+
+:root[data-theme='jira'] .scratch-notes-dock .prompt {
+  background: #ffffff;
+  border: 1px solid #8590a2;
+  border-radius: 3px;
+}
+
+/* Mobile 320px-840px safeguards */
+@media (max-width: 840px) {
+  :root[data-theme='jira'] .jr-nav-links,
+  :root[data-theme='jira'] .jr-appswitcher {
+    display: none;
+  }
+
+  :root[data-theme='jira'] .top-inner {
+    padding-inline: 8px;
+    gap: 5px;
+  }
+
+  :root[data-theme='jira'] .jr-brand strong {
+    font-size: 14px;
+  }
+
+  :root[data-theme='jira'] .page {
+    padding-inline: 10px;
+    padding-top: 12px;
+  }
+
+  :root[data-theme='jira'] .feed .post {
+    padding: 12px 8px;
+  }
+
+  :root[data-theme='jira'] .jr-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :root[data-theme='jira'] .modal.thread-view[data-open] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :root[data-theme='jira'] .thread-view .thread-nav {
+    display: none;
+  }
+
+  :root[data-theme='jira'] .thread-view .modal-heading {
+    padding-inline: 10px;
+  }
+
+  :root[data-theme='jira'] .thread-view .comment-form {
+    border-radius: 0;
+    border-inline: 0;
+    border-bottom: 0;
+    padding: 8px 10px;
+  }
+}
