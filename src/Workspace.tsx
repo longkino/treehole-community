@@ -27,7 +27,8 @@ import { Button, TextArea } from './controls'
 import { Modal } from './ui'
 import { InstallButton } from './Install'
 import { ThemeMenu } from './Theme'
-import { ThemeMark, useConfluence } from './Appearance'
+import { ThemeMark, useTheme } from './Appearance'
+import { VscodeBossCover } from './VscodeChrome'
 
 const narrow = matchMedia('(max-width: 840px)')
 function subscribe(callback: () => void) {
@@ -66,7 +67,9 @@ export function Folder({ name, children }: { name: string; children: ReactNode }
 }
 
 function Scratch({ close }: { close: () => void }) {
-  const wiki = useConfluence()
+  const theme = useTheme()
+  const wiki = theme === 'confluence'
+  const isVscode = theme === 'vscode'
   const [notes, setNotes] = useState<string[]>([])
   const [draft, edit] = useState('')
   const field = useRef<HTMLTextAreaElement>(null)
@@ -91,20 +94,26 @@ function Scratch({ close }: { close: () => void }) {
     }
   }, [focus, y])
   return createPortal(
-    <div className="scratch">
+    <div className={'scratch' + (isVscode ? ' scratch-stealth' : '')}>
       <div className="desk-bar">
-        <FileText size={17} /> <strong>本地便签</strong>
+        {isVscode ? <ThemeMark theme="vscode" size={18} /> : <FileText size={17} />}{' '}
+        <strong>{isVscode ? 'workspace — batchQueue.ts' : '本地便签'}</strong>
         <Button className="tool exit-note" aria-label="返回工作区" data-hint="返回工作区 · F8" onClick={close}>
           <SquareTerminal size={18} />
           <kbd>F8</kbd>
         </Button>
       </div>
       <div className="scratch-body">
-        <section className="start-center">
-          <h1>{wiki ? '工作笔记' : '今天想做点什么？'}</h1>
-          <div className="scratch-project">
-            <FolderClosed size={16} /> workspace
-          </div>
+        {isVscode && <VscodeBossCover />}
+        <section className={isVscode ? 'scratch-notes-dock' : 'start-center'}>
+          {!isVscode && (
+            <>
+              <h1>{wiki ? '工作笔记' : '今天想做点什么？'}</h1>
+              <div className="scratch-project">
+                <FolderClosed size={16} /> workspace
+              </div>
+            </>
+          )}
           {notes.map((note, i) => (
             <div key={i} className="scratch-line">
               <Check size={16} />
@@ -121,7 +130,7 @@ function Scratch({ close }: { close: () => void }) {
           <div className="prompt">
             <TextArea
               ref={field}
-              rows={3}
+              rows={isVscode ? 2 : 3}
               placeholder="记录待办事项或工作笔记"
               aria-label="本地便签"
               value={draft}
@@ -171,7 +180,9 @@ export function ScratchLayer({ children }: { children: ReactNode }) {
           document.querySelector<HTMLButtonElement>('.scratch .send')?.click()
         }
       }
-      if (e.type === 'keydown' && e.key === 'F8' && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      const toggleF8 = e.key === 'F8' && !e.altKey && !e.ctrlKey && !e.metaKey
+      const toggleAltTick = e.altKey && e.code === 'Backquote' && !e.ctrlKey && !e.metaKey
+      if (e.type === 'keydown' && (toggleF8 || toggleAltTick) && !e.repeat) {
         e.preventDefault()
         e.stopImmediatePropagation()
         showNotes((previous) => !previous)
@@ -205,7 +216,8 @@ type Props = {
 }
 
 export function Workspace({ rail, nav, heading, tools, finder, children, searching, entry, extra }: Props) {
-  const wiki = useConfluence()
+  const theme = useTheme()
+  const wiki = theme === 'confluence'
   const mobile = useSyncExternalStore(subscribe, compact)
   const [folded, fold] = useState(false)
   const [drawer, setDrawer] = useState(false)
@@ -258,8 +270,8 @@ export function Workspace({ rail, nav, heading, tools, finder, children, searchi
           {!wiki && (
             <div className="desk-bar rail-head">
               <span className="rail-brand">
-                <ThemeMark wiki={false} size={23} />
-                Codex
+                <ThemeMark theme={theme} size={theme === 'vscode' ? 20 : 23} />
+                {theme === 'vscode' ? 'EXPLORER' : 'Codex'}
               </span>
               {sideToggle}
             </div>
@@ -273,7 +285,7 @@ export function Workspace({ rail, nav, heading, tools, finder, children, searchi
           {wiki && !entry && <div className="wiki-switch">{heading}</div>}
           {(wiki || !visible) && (
             <div className={wiki ? 'wiki-brand' : 'compact-brand'}>
-              <ThemeMark wiki={wiki} size={wiki ? 24 : 20} />
+              <ThemeMark theme={theme} size={wiki ? 24 : 20} />
               {wiki && <span>Confluence</span>}
             </div>
           )}
@@ -285,7 +297,7 @@ export function Workspace({ rail, nav, heading, tools, finder, children, searchi
               className="tool terminal-toggle"
               aria-label="本地便签"
               aria-keyshortcuts="F8"
-              data-hint="本地便签 · F8"
+              data-hint="本地便签 · F8 / Alt+`"
               onClick={showNotes}
             >
               <SquareTerminal size={18} />
@@ -307,7 +319,7 @@ export function Workspace({ rail, nav, heading, tools, finder, children, searchi
         <Modal title="快捷键" close={() => setHelp(false)} kind="shortcuts-dialog">
           <div className="shortcut-list">
             <div>
-              切换本地便签<kbd>F8</kbd>
+              切换本地便签<kbd>F8 / Alt + `</kbd>
             </div>
             {!entry && (
               <div>

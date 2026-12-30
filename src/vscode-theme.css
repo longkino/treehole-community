@@ -1,0 +1,816 @@
+/* VS Code Dark+ IDE stealth theme */
+:root[data-theme='vscode'] {
+  color-scheme: dark;
+  --ink: #cccccc;
+  --muted: #858585;
+  --primary: #007acc;
+  --accent-ink: #9cdcfe;
+  --line: #2b2b2b;
+  --accent: #3794ff;
+  --tint: #2a2d2e;
+  background: #1e1e1e;
+  color: var(--ink);
+}
+
+:root[data-theme='vscode'] body {
+  background: #1e1e1e;
+  color: #cccccc;
+}
+
+:root[data-theme='vscode'] a {
+  color: #3794ff;
+}
+
+:root[data-theme='vscode'] .workspace {
+  --bar: 44px;
+  --measure: 820px;
+  background: #1e1e1e;
+  color: #cccccc;
+}
+
+:root[data-theme='vscode'] .workspace.expanded {
+  --rail: clamp(234px, 20vw, 280px);
+}
+
+:root[data-theme='vscode'] .workspace .rail,
+:root[data-theme='vscode'] .rail-dialog {
+  background: #252526;
+  border-right: 1px solid #2b2b2b;
+  color: #cccccc;
+}
+
+:root[data-theme='vscode'] .workspace .rail-head {
+  background: #252526;
+  border-bottom: 1px solid #2b2b2b;
+  padding-inline: 12px;
+}
+
+:root[data-theme='vscode'] .workspace .rail-brand {
+  color: #bbbbbb;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  margin-left: 2px;
+}
+
+:root[data-theme='vscode'] .workspace .rail-scroll {
+  scrollbar-color: #424242 transparent;
+}
+
+:root[data-theme='vscode'] .workspace .rail-bottom {
+  padding-bottom: 36px;
+}
+
+:root[data-theme='vscode'] .rail-link,
+:root[data-theme='vscode'] .rail-content nav button,
+:root[data-theme='vscode'] .folder {
+  color: #cccccc;
+  border-radius: 3px;
+  font-size: 13px;
+}
+
+:root[data-theme='vscode'] .rail-link:hover,
+:root[data-theme='vscode'] .rail-content nav button:hover,
+:root[data-theme='vscode'] .folder:hover {
+  background: #2a2d2e;
+  color: #ffffff;
+}
+
+:root[data-theme='vscode'] .rail-link.active,
+:root[data-theme='vscode'] .rail-content nav button.active {
+  background: #094771;
+  color: #ffffff;
+  font-weight: 550;
+}
+
+:root[data-theme='vscode'] .rail-caption {
+  color: #858585;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+:root[data-theme='vscode'] .thread-link time {
+  color: #858585;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+:root[data-theme='vscode'] .topbar {
+  background: #181818;
+  border-bottom: 1px solid #2b2b2b;
+  color: #cccccc;
+}
+
+:root[data-theme='vscode'] .top-inner .bar-title,
+:root[data-theme='vscode'] .top-inner .entry-title {
+  color: #e5e5e5;
+}
+
+:root[data-theme='vscode'] .top-inner .crumb-slash {
+  color: #6b6b6b;
+}
+
+:root[data-theme='vscode'] .tool,
+:root[data-theme='vscode'] .more-start .menu-toggle,
+:root[data-theme='vscode'] .communities .menu-toggle,
+:root[data-theme='vscode'] .topbar nav button {
+  color: #bdbdbd;
+  border-radius: 4px;
+}
+
+:root[data-theme='vscode'] .tool:hover,
+:root[data-theme='vscode'] .more-start .menu-toggle:hover,
+:root[data-theme='vscode'] .communities .menu-toggle:hover,
+:root[data-theme='vscode'] .topbar nav button:hover {
+  background: #2a2d2e;
+  color: #ffffff;
+}
+
+:root[data-theme='vscode'] .topbar nav button.active {
+  color: #ffffff;
+  background: #094771;
+}
+
+:root[data-theme='vscode'] .search {
+  background: #252526;
+  border: 1px solid #3c3c3c;
+  border-radius: 4px;
+  color: #cccccc;
+}
+
+:root[data-theme='vscode'] .search:focus-within {
+  border-color: #007acc;
+}
+
+:root[data-theme='vscode'] .search input::placeholder {
+  color: #858585;
+}
+
+:root[data-theme='vscode'] .search kbd {
+  background: #333333;
+  color: #bbbbbb;
+  border-color: #454545;
+}
+
+:root[data-theme='vscode'] .page {
+  padding-bottom: 58px;
+}
+
+:root[data-theme='vscode'] .vs-editor-header {
+  border: 1px solid #2b2b2b;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  background: #1a1a1a;
+}
+
+:root[data-theme='vscode'] .vs-tabs-bar {
+  display: flex;
+  align-items: stretch;
+  background: #181818;
+  border-bottom: 1px solid #2b2b2b;
+  font-size: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+:root[data-theme='vscode'] .vs-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  white-space: nowrap;
+  border-right: 1px solid #252526;
+  color: #969696;
+  background: #2d2d2d;
+}
+
+:root[data-theme='vscode'] .vs-tab.active {
+  color: #ffffff;
+  background: #1e1e1e;
+  border-top: 1px solid #007acc;
+  border-right-color: #2b2b2b;
+}
+
+:root[data-theme='vscode'] .vs-ts {
+  color: #3178c6;
+  font-size: 11px;
+}
+
+:root[data-theme='vscode'] .vs-md {
+  color: #519aba;
+  font-size: 11px;
+}
+
+:root[data-theme='vscode'] .vs-dirty {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e5e5e5;
+  display: inline-block;
+}
+
+:root[data-theme='vscode'] .vs-cover-snippet {
+  padding: 8px 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #d4d4d4;
+  overflow-x: auto;
+}
+
+:root[data-theme='vscode'] .vs-cover-snippet > div {
+  white-space: nowrap;
+}
+
+:root[data-theme='vscode'] .vs-cover-snippet span {
+  display: inline-block;
+  width: 24px;
+  color: #6e7681;
+  user-select: none;
+}
+
+:root[data-theme='vscode'] .vs-cover-snippet em {
+  font-style: normal;
+}
+
+:root[data-theme='vscode'] .vs-cmt {
+  color: #6a9955;
+}
+:root[data-theme='vscode'] .vs-kw {
+  color: #569cd6;
+}
+:root[data-theme='vscode'] .vs-type {
+  color: #4ec9b0;
+}
+:root[data-theme='vscode'] .vs-num {
+  color: #b5cea8;
+}
+:root[data-theme='vscode'] .vs-fn {
+  color: #dcdcaa;
+}
+:root[data-theme='vscode'] .vs-str {
+  color: #ce9178;
+}
+
+:root[data-theme='vscode'] .vs-statusbar {
+  position: fixed;
+  inset: auto 0 0 0;
+  height: 24px;
+  padding-inline: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #007acc;
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  z-index: 15;
+}
+
+:root[data-theme='vscode'] .vs-status-btn {
+  color: #ffffff;
+  font-size: 11px;
+  padding: 0 6px;
+  height: 22px;
+  border-radius: 2px;
+}
+
+:root[data-theme='vscode'] .vs-status-btn:hover {
+  background: #ffffff26;
+}
+
+:root[data-theme='vscode'] .view-heading h1 {
+  color: #e5e5e5;
+}
+
+:root[data-theme='vscode'] .filters {
+  border-bottom: 1px solid #2b2b2b;
+  padding-bottom: 8px;
+}
+
+:root[data-theme='vscode'] .filters .pills button,
+:root[data-theme='vscode'] .feed-refresh,
+:root[data-theme='vscode'] .sort .menu-toggle {
+  background: #2d2d2d;
+  color: #cccccc;
+  border: 1px solid #3c3c3c;
+  border-radius: 3px;
+  font-size: 12px;
+}
+
+:root[data-theme='vscode'] .filters .pills button[aria-pressed='true'] {
+  background: #094771;
+  border-color: #007acc;
+  color: #ffffff;
+}
+
+:root[data-theme='vscode'] .posts .post.card {
+  border-color: #2b2b2b;
+  background: #1e1e1e;
+  border-radius: 0;
+  padding: 14px 10px 12px 36px;
+}
+
+:root[data-theme='vscode'] .posts .post.card:hover {
+  background: #252526;
+}
+
+:root[data-theme='vscode'] .posts .post > .open-session {
+  top: 14px;
+  left: 4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 3px;
+  color: #858585;
+}
+
+:root[data-theme='vscode'] .posts .post > .content,
+:root[data-theme='vscode'] .thread-view .content {
+  color: #d4d4d4;
+}
+
+:root[data-theme='vscode'] .writer .writer-name {
+  color: #9cdcfe;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+}
+
+:root[data-theme='vscode'] .writer .writer-name small {
+  background: #094771;
+  color: #ffffff;
+  border-radius: 2px;
+}
+
+:root[data-theme='vscode'] .writer .stamp,
+:root[data-theme='vscode'] .hint,
+:root[data-theme='vscode'] .post-actions button {
+  color: #858585;
+}
+
+:root[data-theme='vscode'] .post-actions button:hover,
+:root[data-theme='vscode'] .post-actions button[aria-pressed='true'] {
+  color: #9cdcfe;
+}
+
+:root[data-theme='vscode'] .vs-sev {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 650;
+  padding: 1px 5px;
+  border-radius: 2px;
+  letter-spacing: 0.03em;
+}
+
+:root[data-theme='vscode'] .vs-sev[data-cat='warn'] {
+  background: #3c3723;
+  color: #dcdcaa;
+}
+:root[data-theme='vscode'] .vs-sev[data-cat='fixme'] {
+  background: #3b2b25;
+  color: #ce9178;
+}
+:root[data-theme='vscode'] .vs-sev[data-cat='note'] {
+  background: #1e3531;
+  color: #4ec9b0;
+}
+:root[data-theme='vscode'] .vs-sev[data-cat='debug'] {
+  background: #352637;
+  color: #c586c0;
+}
+:root[data-theme='vscode'] .vs-sev[data-cat='info'] {
+  background: #1e3240;
+  color: #9cdcfe;
+}
+
+:root[data-theme='vscode'] :is(.post, .reply) .emoji-chips button {
+  background: #252526;
+  border-color: #3c3c3c;
+  color: #cccccc;
+  border-radius: 3px;
+}
+
+:root[data-theme='vscode'] :is(.post, .reply) .emoji-chips button[aria-pressed='true'] {
+  background: #094771;
+  border-color: #007acc;
+  color: #ffffff;
+}
+
+:root[data-theme='vscode'] .button.primary,
+:root[data-theme='vscode'] .prompt-tools .send {
+  background: #007acc;
+  color: #ffffff;
+  border-radius: 3px;
+}
+
+:root[data-theme='vscode'] .button.primary:hover:enabled {
+  background: #1b8ad6;
+}
+
+:root[data-theme='vscode'] .button.primary:disabled {
+  background: #3c3c3c;
+  color: #858585;
+}
+
+:root[data-theme='vscode'] .button.soft {
+  background: #2d2d2d;
+  color: #cccccc;
+  border: 1px solid #3c3c3c;
+  border-radius: 3px;
+}
+
+:root[data-theme='vscode'] .popover,
+:root[data-theme='vscode'] .modal:not(.game-dialog, .thread-view, .rail-dialog) {
+  background: #252526;
+  color: #cccccc;
+  border: 1px solid #454545;
+  border-radius: 4px;
+  box-shadow: 0 8px 28px #00000099;
+}
+
+:root[data-theme='vscode'] .popover button:enabled:hover,
+:root[data-theme='vscode'] .emoji-dialog .emoji-categories button:hover,
+:root[data-theme='vscode'] .emoji-dialog .emoji-grid button:hover {
+  background: #094771;
+  color: #ffffff;
+}
+
+:root[data-theme='vscode'] .popover small {
+  color: #858585;
+}
+
+:root[data-theme='vscode'] .popover hr {
+  border-color: #3c3c3c;
+}
+
+:root[data-theme='vscode'] .modal :is(input, textarea, .editor) {
+  background: #1e1e1e;
+  color: #d4d4d4;
+  border-color: #3c3c3c;
+  border-radius: 3px;
+}
+
+:root[data-theme='vscode'] .modal-overlay:has(> .thread-view) {
+  background: #1e1e1e;
+}
+
+:root[data-theme='vscode'] .modal.thread-view[data-open] {
+  grid-template-columns: 300px minmax(0, 1fr);
+  background: #1e1e1e;
+  color: #cccccc;
+}
+
+:root[data-theme='vscode'] .modal.thread-view.cx-collapsed[data-open] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:root[data-theme='vscode'] .thread-view .thread-nav {
+  width: 300px;
+  min-width: 300px;
+  background: #252526;
+  border-right: 1px solid #2b2b2b;
+  color: #cccccc;
+  padding: 0 10px;
+}
+
+:root[data-theme='vscode'] .thread-nav .cx-window {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 44px;
+  padding-inline: 6px;
+  border-bottom: 1px solid #2b2b2b;
+  color: #e5e5e5;
+  font-size: 13px;
+  font-weight: 560;
+}
+
+:root[data-theme='vscode'] .thread-nav .cx-window > span {
+  flex: 1;
+}
+
+:root[data-theme='vscode'] .thread-nav .rail-caption {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 10px 4px 4px 8px;
+}
+
+:root[data-theme='vscode'] .thread-nav .rail-caption > .menu {
+  margin-left: auto;
+}
+
+:root[data-theme='vscode'] .thread-nav .rail-caption .tool,
+:root[data-theme='vscode'] .thread-nav .rail-caption .menu-toggle {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  display: inline-grid;
+  place-items: center;
+  color: #bdbdbd;
+}
+
+:root[data-theme='vscode'] .thread-nav .page-search {
+  background: #1e1e1e;
+  border: 1px solid #3c3c3c;
+  border-radius: 3px;
+  color: #cccccc;
+}
+
+:root[data-theme='vscode'] .thread-view .modal-heading {
+  background: #181818;
+  border-bottom: 1px solid #2b2b2b;
+  color: #e5e5e5;
+}
+
+:root[data-theme='vscode'] .thread-view .modal-box {
+  background: #1e1e1e;
+  color: #cccccc;
+}
+
+:root[data-theme='vscode'] .thread-view .conversation {
+  width: 100%;
+  max-width: 820px;
+  margin-inline: auto;
+  padding: 18px 20px;
+}
+
+:root[data-theme='vscode'] .thread-view .reply {
+  border-left: 2px solid #007acc;
+  background: #252526;
+  border-radius: 3px;
+  padding: 12px 14px;
+  margin-top: 10px;
+}
+
+:root[data-theme='vscode'] .thread-view .comment-form {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 10px 20px 14px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  border-top: 1px solid #2b2b2b;
+  background: #181818;
+}
+
+:root[data-theme='vscode'] .thread-view .comment-form textarea {
+  flex: 1;
+  min-width: 0;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  border: 1px solid #3c3c3c;
+  border-radius: 3px;
+  padding: 8px 10px;
+}
+
+:root[data-theme='vscode'] .thread-view .cx-settings {
+  color: #cccccc;
+  margin: 8px 4px;
+  justify-content: flex-start;
+  padding: 8px 10px;
+  border-radius: 3px;
+}
+
+:root[data-theme='vscode'] .thread-view .cx-settings:hover {
+  background: #2a2d2e;
+}
+
+:root[data-theme='vscode'] .notifications-panel {
+  background: #252526;
+  color: #cccccc;
+  border-color: #454545;
+}
+
+:root[data-theme='vscode'] .notifications-panel .notification-item {
+  color: #cccccc;
+}
+
+:root[data-theme='vscode'] .notifications-panel .notification-item.unread {
+  background: #2a2d2e;
+}
+
+:root[data-theme='vscode'] .notifications .notifications-count,
+:root[data-theme='vscode'] .notifications-panel .notification-dot,
+:root[data-theme='vscode'] .notifications-panel .notification-kind {
+  background: #007acc;
+  border-color: #181818;
+}
+
+:root[data-theme='vscode'] .game-library .game-rows .game-row,
+:root[data-theme='vscode'] .game-library .live-room {
+  background: #252526;
+  border-color: #3c3c3c;
+  border-radius: 4px;
+  color: #cccccc;
+}
+
+:root[data-theme='vscode'] .game-library .flight-intro b,
+:root[data-theme='vscode'] .game-library .library-heading h1,
+:root[data-theme='vscode'] .game-library .live-rooms-heading :is(h2, button) {
+  color: #e5e5e5;
+}
+
+:root[data-theme='vscode'] .game-library .flight-enter {
+  background: #007acc;
+  border-radius: 3px;
+}
+
+:root[data-theme='vscode'] .entry {
+  background: #1e1e1e;
+  color: #cccccc;
+}
+
+:root[data-theme='vscode'] .entry-content h1 {
+  color: #e5e5e5;
+}
+
+:root[data-theme='vscode'] .entry-content .prompt {
+  background: #252526;
+  border-color: #3c3c3c;
+  border-radius: 4px;
+}
+
+:root[data-theme='vscode'] .entry-code input {
+  color: #d4d4d4;
+}
+
+:root[data-theme='vscode'] #invite-source {
+  background: #252526;
+  color: #9cdcfe;
+  border: 1px solid #3c3c3c;
+  border-radius: 4px;
+}
+
+/* F8 Boss-key screen */
+:root[data-theme='vscode'] .scratch {
+  background: #1e1e1e;
+  color: #cccccc;
+}
+
+:root[data-theme='vscode'] .scratch .desk-bar {
+  background: #181818;
+  border-bottom: 1px solid #2b2b2b;
+  color: #e5e5e5;
+}
+
+:root[data-theme='vscode'] .scratch-stealth .scratch-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  overflow: auto;
+  flex: 1;
+}
+
+:root[data-theme='vscode'] .vs-boss-cover {
+  width: 100%;
+  max-width: 820px;
+  margin-inline: auto;
+  border: 1px solid #2b2b2b;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #1e1e1e;
+}
+
+:root[data-theme='vscode'] .vs-boss-code {
+  padding: 12px 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-x: auto;
+}
+
+:root[data-theme='vscode'] .vs-boss-line {
+  display: flex;
+  white-space: pre;
+}
+
+:root[data-theme='vscode'] .vs-boss-ln {
+  width: 28px;
+  flex: none;
+  text-align: right;
+  padding-right: 12px;
+  color: #6e7681;
+}
+
+:root[data-theme='vscode'] .vs-boss-terminal {
+  border-top: 1px solid #2b2b2b;
+  background: #181818;
+  padding: 10px 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+:root[data-theme='vscode'] .vs-term-tabs {
+  display: flex;
+  gap: 14px;
+  font-size: 11px;
+  color: #858585;
+  border-bottom: 1px solid #2b2b2b;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+}
+
+:root[data-theme='vscode'] .vs-term-tabs .active {
+  color: #ffffff;
+  border-bottom: 1px solid #007acc;
+}
+
+:root[data-theme='vscode'] .vs-boss-terminal .ok {
+  color: #4ec9b0;
+}
+
+:root[data-theme='vscode'] .vs-boss-terminal .muted {
+  color: #858585;
+}
+
+:root[data-theme='vscode'] .scratch-notes-dock {
+  max-width: 820px;
+  width: 100%;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+:root[data-theme='vscode'] .scratch .prompt,
+:root[data-theme='vscode'] .scratch .scratch-line {
+  background: #252526;
+  border-color: #3c3c3c;
+  color: #cccccc;
+  border-radius: 4px;
+}
+
+:root[data-theme='vscode'] .scratch textarea {
+  color: #d4d4d4;
+}
+
+:root[data-theme='vscode'] .toast {
+  background: #094771;
+  color: #ffffff;
+  border: 1px solid #007acc;
+  border-radius: 3px;
+}
+
+:root[data-theme='vscode'] .vs-profile-alias {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding-inline: 8px;
+  border-radius: 3px;
+  background: #2d2d2d;
+  border: 1px solid #3c3c3c;
+  color: #9cdcfe;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+
+@media (max-width: 840px) {
+  :root[data-theme='vscode'] .modal.thread-view[data-open] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-theme='vscode'] .thread-view .thread-nav {
+    display: none;
+  }
+  :root[data-theme='vscode'] .vs-statusbar {
+    font-size: 10px;
+  }
+  :root[data-theme='vscode'] .thread-view .comment-form {
+    padding-inline: 12px;
+  }
+  :root[data-theme='vscode'] .thread-view .conversation {
+    padding-inline: 12px;
+  }
+}
+
+@media (max-width: 610px) {
+  :root[data-theme='vscode'] .posts .post.card {
+    padding: 12px 6px 10px;
+  }
+  :root[data-theme='vscode'] .posts .post > .open-session {
+    display: none;
+  }
+}
+
+@media (max-width: 440px) {
+  :root[data-theme='vscode'] .vs-profile-alias {
+    display: none;
+  }
+}
+
+@container (max-height: 400px) {
+  :root[data-theme='vscode'] .thread-view .comment-form textarea {
+    height: 40px;
+  }
+}
+
+@media (forced-colors: active) {
+  :root[data-theme='vscode'] .filters .pills button[aria-pressed='true'],
+  :root[data-theme='vscode'] .rail-link.active {
+    outline: 2px solid Highlight;
+  }
+}

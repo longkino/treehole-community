@@ -11,7 +11,8 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { X, Check, ChevronDown, ShieldCheck } from 'lucide-react'
-import { useConfluence, Initials } from './Appearance'
+import { useTheme, themeMeta, Initials } from './Appearance'
+import { VscodeBadge } from './VscodeChrome'
 import { AvatarArt, avatarNames } from './art/avatars'
 import { relative, type Reply, type Post, type Category } from './model'
 import './overlay.css'
@@ -392,17 +393,19 @@ export function memberName(avatar: number, nickname?: string) {
 }
 
 export function Writer({ item, alias = false }: { item: Post | Reply; alias?: boolean }) {
-  const wiki = useConfluence()
+  const theme = useTheme()
+  const showInitials = themeMeta[theme].usesInitials
   const name = memberName(item.avatar, item.nickname)
   return (
     <div className="writer">
-      {wiki && <Initials name={name} index={item.avatar} />}
+      {showInitials && <Initials name={name} index={item.avatar} />}
       <div>
         <div className="writer-name" data-hint={'社区匿名编号 #' + item.alias}>
           <bdi className="community-nickname">{name}</bdi>
           {item.mine && <small>我</small>}
           {item.isAdmin && <AdminBadge />}
-          {'category' in item && <Tag category={item.category} />}
+          {'category' in item &&
+            (theme === 'vscode' ? <VscodeBadge category={item.category} /> : <Tag category={item.category} />)}
         </div>
         <div className="stamp">
           {alias && <span>#{item.alias} · </span>}
