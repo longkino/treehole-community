@@ -33,12 +33,13 @@ async function request(context, path, data) {
 }
 
 async function measure(theme) {
+  const themeId = theme === 'Gmail' ? 'gmail' : theme.toLowerCase()
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     locale: 'zh-CN',
     reducedMotion: 'reduce',
   })
-  await context.addInitScript((value) => localStorage.setItem('treehole-theme', value), theme.toLowerCase())
+  await context.addInitScript((value) => localStorage.setItem('treehole-theme', value), themeId)
   await request(context, 'login', credentials)
   const page = await context.newPage()
   page.setDefaultTimeout(12000)
@@ -52,13 +53,13 @@ async function measure(theme) {
   await page.goto(origin)
   await page.locator('.feed').waitFor()
   await page.locator('.feed .post').filter({ hasText: content }).waitFor()
-  assert.equal(await page.locator('html').getAttribute('data-theme'), theme.toLowerCase())
+  assert.equal(await page.locator('html').getAttribute('data-theme'), themeId)
 
   const snapshot = async (label) => {
     if (!snapshots) return
     await page.evaluate(() => document.fonts.ready)
     await page.screenshot({
-      path: join(snapshots, theme.toLowerCase() + '-' + label + '.png'),
+      path: join(snapshots, themeId + '-' + label + '.png'),
       animations: 'disabled',
     })
   }
@@ -188,6 +189,15 @@ async function measure(theme) {
     await pane.getByRole('button', { name: '页面评论', exact: true }).click()
     assert.ok(await dialog.locator('.conversation h3').evaluate((el) => document.activeElement === el))
   }
+  if (theme === 'Gmail') {
+    phase = theme + ' F8 boss key cover'
+    await page.keyboard.press('F8')
+    await page.getByRole('textbox', { name: '本地便签' }).waitFor()
+    assert.ok(await page.locator('.gm-boss-cover').isVisible())
+    await snapshot('boss-1440')
+    await page.keyboard.press('F8')
+    await page.getByRole('textbox', { name: '本地便签' }).waitFor({ state: 'hidden' })
+  }
   assert.deepEqual(externalRequests, [], theme + ' made an external request')
   await context.close()
 }
@@ -206,14 +216,14 @@ try {
   await request(seed, postsPath + '/' + created.post.id + '/comments', { content: '这条评论用于布局检查。' })
   await seed.close()
 
-  for (const theme of ['Codex', 'Confluence']) {
+  for (const theme of ['Codex', 'Confluence', 'Gmail']) {
     phase = theme + ' feed and thread sizes'
     await measure(theme)
   }
   console.log(
-    'PASS both themes at ' +
+    'PASS all themes at ' +
       widths.join(', ') +
-      'px, sidebar toggles, controls, chapter focus and local assets',
+      'px, sidebar toggles, controls, boss key, chapter focus and local assets',
   )
   if (snapshots) console.log('Local UI snapshots at', snapshots)
 } catch (error) {

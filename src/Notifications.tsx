@@ -2,7 +2,7 @@ import { Button, RetryButton } from './controls'
 import { useCallback, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import { Bell, CheckCheck, Heart, MessageCircle, UserPlus } from 'lucide-react'
 import { AvatarArt } from './art'
-import { Initials, useConfluence } from './Appearance'
+import { Initials, themeMeta, useTheme } from './Appearance'
 import { AdminBadge, memberName } from './ui'
 import { EmojiIcon } from './EmojiPicker'
 import { emojiName } from './emoji.js'
@@ -71,7 +71,7 @@ export default function Notifications(props: Props) {
 }
 
 function InboxMenu({ community, onOpen, notify, paused, onHeads }: Props) {
-  const wiki = useConfluence()
+  const wiki = themeMeta[useTheme()].usesInitials
 
   // If a network blocks WebSocket upgrades, piggyback on the normal badge
   // cadence. A change of transport never restarts that timer.

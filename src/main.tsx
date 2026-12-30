@@ -26,11 +26,12 @@ import { validCodeShape } from './invite.js'
 import { Workspace, Folder, Sprout, ScratchLayer } from './Workspace'
 import './workspace.css'
 import './surfaces.css'
-import { ThemeProvider, SpaceArt, useConfluence } from './Appearance'
+import { ThemeProvider, SpaceArt, themeMeta, useTheme } from './Appearance'
 import './themes.css'
 import './workspace-views.css'
 import './codex-thread.css'
 import './wiki-thread.css'
+import './gmail-theme.css'
 
 const CommunityApp = lazy(() => import('./CommunityApp'))
 type Session = { profile: Profile; firstInvite?: boolean; offer?: string; entered?: number }
@@ -45,7 +46,9 @@ function Entry({
   notice: string
   retry: () => void
 }) {
-  const wiki = useConfluence()
+  const theme = useTheme()
+  const wiki = theme === 'confluence'
+  const meta = themeMeta[theme]
   const [code, setCode] = useState('')
   const [panel, show] = useState<EntryPanel>()
   const [busy, setBusy] = useState(false)
@@ -106,7 +109,7 @@ function Entry({
       entry
       heading={
         <>
-          <strong className="entry-title">{wiki ? '空间访问' : '新对话'}</strong>
+          <strong className="entry-title">{meta.entryTitle}</strong>
           <Menu name="更多选项" label={<Ellipsis size={18} />} className="more-start">
             <Button onClick={login}>
               <LogIn size={16} />
@@ -128,14 +131,14 @@ function Entry({
           <div className="rail-actions">
             <Button className="rail-link" onClick={start}>
               <SquarePen size={17} />
-              {wiki ? '输入邀请码' : '新对话'}
+              {meta.entryAction}
             </Button>
             <Button className="rail-link" onClick={login}>
               <LogIn size={17} />
               登录账号
             </Button>
           </div>
-          <div className="rail-caption">{wiki ? '空间' : '项目'}</div>
+          <div className="rail-caption">{wiki ? '空间' : theme === 'gmail' ? 'LABELS' : '项目'}</div>
           <Folder name="treehole">
             <Button className="rail-link active" onClick={start}>
               <span>加入社区</span>
@@ -159,7 +162,7 @@ function Entry({
       <main className={short ? 'entry entry-short' : 'entry'}>
         <section className="start-center entry-content">
           {wiki ? <SpaceArt /> : <Sprout />}
-          <h1>{wiki ? '加入树洞空间' : '今天想聊点什么？'}</h1>
+          <h1>{wiki ? '加入树洞空间' : theme === 'gmail' ? 'Sign in to Mail' : '今天想聊点什么？'}</h1>
           {!wiki && (
             <Menu
               name="选择进入方式"

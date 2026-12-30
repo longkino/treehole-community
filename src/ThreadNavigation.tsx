@@ -18,7 +18,7 @@ import {
   Settings2,
 } from 'lucide-react'
 import { Button, TextField, Label } from './controls'
-import { ThemeMark, useConfluence } from './Appearance'
+import { ThemeMark, names, themeMeta, useTheme } from './Appearance'
 import { type Community, type Post, relative } from './model'
 import { WikiReader } from './WikiPage'
 import { Menu } from './ui'
@@ -33,14 +33,15 @@ function excerpt(post: Post) {
 
 type Layout = Page & { collapsed: boolean; toggle: () => void; back: () => void }
 export function ThreadTitle({ post, space, back, notes, collapsed, toggle }: Layout & { notes: () => void }) {
-  const wiki = useConfluence()
+  const theme = useTheme()
+  const wiki = theme === 'confluence'
   return (
     <>
       <Button className="tool back-to-list" aria-label="返回列表" onClick={back}>
         <ArrowLeft size={17} />
       </Button>
       <span className="mobile-mark">
-        <ThemeMark wiki={wiki} size={20} />
+        <ThemeMark theme={theme} size={20} />
       </span>
       {wiki ? (
         <div className="thread-title">
@@ -56,23 +57,27 @@ export function ThreadTitle({ post, space, back, notes, collapsed, toggle }: Lay
           )}
           <div className="thread-title">
             <h2 className="truncate">{excerpt(post)}</h2>
-            <span className="truncate">{space}</span>
+            <span className="truncate">{theme === 'gmail' ? `${space} · Mail` : space}</span>
           </div>
           <div className="chat-tools">
-            <Button onClick={back} aria-label="所有会话" className="chat-action">
-              <BookOpen size={14} />
-              打开
-              <ChevronDown size={12} />
-            </Button>
-            <Button
-              onClick={() =>
-                document.querySelector<HTMLTextAreaElement>('.thread-view .comment-form textarea')?.focus()
-              }
-              className="chat-action"
-            >
-              <MessageCircle size={14} />
-              回复
-            </Button>
+            {theme === 'codex' && (
+              <>
+                <Button onClick={back} aria-label="所有会话" className="chat-action">
+                  <BookOpen size={14} />
+                  打开
+                  <ChevronDown size={12} />
+                </Button>
+                <Button
+                  onClick={() =>
+                    document.querySelector<HTMLTextAreaElement>('.thread-view .comment-form textarea')?.focus()
+                  }
+                  className="chat-action"
+                >
+                  <MessageCircle size={14} />
+                  回复
+                </Button>
+              </>
+            )}
             <Button className="tool" aria-label="本地便签" onClick={notes}>
               <SquareTerminal size={15} />
             </Button>
@@ -116,7 +121,9 @@ export function ThreadSidebar({
   collapsed,
   toggle,
 }: Navigation) {
-  const wiki = useConfluence()
+  const theme = useTheme()
+  const wiki = theme === 'confluence'
+  const meta = themeMeta[theme]
   const [query, setQuery] = useState('')
   const [project, expand] = useState(true)
   const [mode, setMode] = useState<'all' | 'mine' | 'saved'>('all')
@@ -169,8 +176,8 @@ export function ThreadSidebar({
   return (
     <aside className="thread-nav">
       <div className="cx-window">
-        <ThemeMark wiki={false} size={18} />
-        <span>Codex</span>
+        <ThemeMark theme={theme} size={18} />
+        <span>{names[theme]}</span>
         <Button className="tool" aria-label="收起会话侧栏" onClick={toggle}>
           <PanelLeft size={15} />
         </Button>
@@ -189,13 +196,13 @@ export function ThreadSidebar({
       <div className="thread-actions">
         <Button className="rail-link" disabled={disabled} onClick={create}>
           <SquarePen size={15} />
-          新对话
+          {meta.createLabel}
         </Button>
         <Label className="page-search">
           <Search size={15} />
           <TextField
             aria-label="在已加载内容中搜索"
-            placeholder="搜索"
+            placeholder={meta.searchPlaceholder}
             value={query}
             autoComplete="off"
             maxLength={100}
@@ -204,7 +211,7 @@ export function ThreadSidebar({
         </Label>
         <Button className="rail-link" onClick={back}>
           <Clock3 size={15} />
-          最近会话
+          {meta.navLabels.home}
         </Button>
         <Button
           className={'rail-link' + (mode === 'saved' ? ' active' : '')}
@@ -212,11 +219,11 @@ export function ThreadSidebar({
           onClick={() => setMode(mode === 'saved' ? 'all' : 'saved')}
         >
           <Pin size={15} />
-          已固定
+          {meta.navLabels.saved}
         </Button>
       </div>
       <div className="rail-caption">
-        项目
+        {theme === 'codex' ? '项目' : meta.listCaption}
         <Menu name="筛选会话" align="right" label={<ListFilter size={15} />}>
           {(['all', 'mine', 'saved'] as const).map((id, i) => (
             <Button key={id} onClick={() => setMode(id)}>

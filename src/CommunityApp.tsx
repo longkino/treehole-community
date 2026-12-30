@@ -67,8 +67,9 @@ import {
 import { AdminBadge, Menu, Modal } from './ui'
 import { Account, Invite } from './Account'
 import { Nickname } from './Nickname'
-import { Workspace, Folder } from './Workspace'
-import { Initials, useConfluence, useWorkspaceTab } from './Appearance'
+import { Workspace, Folder, useOpenNotes, useMobile } from './Workspace'
+import { Initials, themeMeta, useTheme, useWorkspaceTab } from './Appearance'
+import { GmailFeedHeader } from './GmailChrome'
 import { Password } from './Password'
 import { Toast } from './Toast'
 import { Detail, PostCard, Write, type DraftState, type Reactions } from './Posts'
@@ -180,8 +181,14 @@ type Props = {
   onSessionRenewed: () => void
 }
 export default function CommunityApp({ initial, entered, firstInvite, onLogout, onSessionRenewed }: Props) {
-  const wiki = useConfluence()
-  useWorkspaceTab(wiki)
+  const theme = useTheme()
+  const wiki = theme === 'confluence'
+  const isCodex = theme === 'codex'
+  const isGmail = theme === 'gmail'
+  const meta = themeMeta[theme]
+  const mobile = useMobile()
+  const openNotes = useOpenNotes()
+  useWorkspaceTab(theme)
   const [profile, setProfile] = useState(initial)
   const [link, setLink] = useState(() => (firstInvite ? null : roomLink(initial)))
   const [draft, setDraft] = useState<DraftState>('empty')
@@ -641,9 +648,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
         : view === 'mine'
           ? '你还没写过树洞'
           : '这里还很安静，写下第一条树洞吧'
-  const labels = wiki
-    ? { home: '为你推荐', games: '应用', saved: '已加星标', mine: '我的页面' }
-    : { home: '最近会话', games: '插件', saved: '已收藏', mine: '我的会话' }
+  const labels = meta.navLabels
   const pageTitle = labels[view]
   const documentVisible = wiki && view === 'home' && !keyword
   const space = membershipName(community)
@@ -659,9 +664,11 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
       searching={searchOpen}
       heading={
         <>
-          {!wiki && (
+          {!wiki && !isGmail && (
             <>
-              <strong className="bar-title">{view === 'home' && !keyword ? '新对话' : pageTitle}</strong>
+              <strong className="bar-title">
+                {view === 'home' && !keyword ? meta.createLabel : pageTitle}
+              </strong>
               <span className="crumb-slash">/</span>
             </>
           )}
@@ -731,7 +738,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
               aria-controls={view !== 'games' ? 'post-list' : undefined}
               aria-keyshortcuts="/"
               enterKeyHint="search"
-              placeholder={wiki ? '搜索' : '搜索会话'}
+              placeholder={meta.searchPlaceholder}
               ref={find}
               value={query}
               maxLength={100}
@@ -782,7 +789,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
             name="个人菜单"
             description={'本社区匿名编号 #' + community.alias}
             label={
-              wiki ? (
+              meta.usesInitials ? (
                 <Initials name={community.nickname} index={user.avatar} size={30} />
               ) : (
                 <AvatarArt index={user.avatar} size={38} />
@@ -824,17 +831,25 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
       }
       nav={
         <nav>
-          {!wiki && (
-            <>
-              <Button className="side-action" onClick={write}>
-                <SquarePen size={16} />
-                新对话
-              </Button>
-              <Button className="side-action" onClick={present}>
-                <Search size={16} />
-                搜索
-              </Button>
-            </>
+          {isGmail && !mobile ? (
+            <Button className="gm-compose-fab" aria-label="写树洞" onClick={write}>
+              <SquarePen size={18} />
+              Compose
+            </Button>
+          ) : (
+            !wiki &&
+            !isGmail && (
+              <>
+                <Button className="side-action" onClick={write}>
+                  <SquarePen size={16} />
+                  {meta.createLabel}
+                </Button>
+                <Button className="side-action" onClick={present}>
+                  <Search size={16} />
+                  搜索
+                </Button>
+              </>
+            )
           )}
           {tabs.map(([id, title, Icon]) => (
             <Button
@@ -846,7 +861,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
             >
               {wiki && id === 'home' ? (
                 <CircleUserRound size={17} />
-              ) : wiki && id === 'saved' ? (
+              ) : (wiki || isGmail) && id === 'saved' ? (
                 <Star size={17} />
               ) : id === 'home' ? (
                 <History size={16} />
@@ -897,7 +912,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
             </Button>
           ) : (
             <div className="rail-caption">
-              项目
+              {isGmail ? 'LABELS' : '项目'}
               <Button className="tool" aria-label="加入其他社区" onClick={() => setPanel('join')}>
                 <Plus size={15} />
               </Button>
@@ -930,7 +945,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
                       onClick={() => play('party')}
                     >
                       <Plane size={15} />
-                      Flight
+                      {isGmail ? 'Break Room' : 'Flight'}
                     </Button>
                   </div>
                 </Folder>
@@ -951,7 +966,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
           {view !== 'games' && feed.posts.length > 0 && (
             <>
               <div className="rail-caption">
-                {wiki ? '最近评论' : '对话'}
+                {meta.listCaption}
                 {!wiki && (
                   <Button className="tool" aria-label="发起新对话" onClick={write}>
                     <SquarePen size={14} />
@@ -985,8 +1000,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
             邀请朋友
           </Button>
           <div className="hint">
-            {community.memberCount} 位成员{' '}
-            {view !== 'games' && ' · ' + feed.total + (wiki ? ' 条评论' : ' 个会话')}
+            {community.memberCount} 位成员 {view !== 'games' && ' · ' + feed.total + meta.countUnit}
           </div>
         </div>
       }
@@ -995,7 +1009,7 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
         className={
           'wrap page' +
           (documentVisible ? ' wiki-reading' : '') +
-          (!wiki && view === 'home' && !keyword ? ' cx-start' : '')
+          (isCodex && view === 'home' && !keyword ? ' cx-start' : '')
         }
       >
         {view === 'games' ? (
@@ -1014,7 +1028,10 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
                 <WikiDock comments={feed.total} discuss={discuss} />
               </>
             ) : null}
-            {!wiki && view === 'home' && !keyword && (
+            {isGmail && view === 'home' && !keyword && (
+              <GmailFeedHeader total={feed.total} onBoss={openNotes} onWrite={write} showCreate={mobile} />
+            )}
+            {isCodex && view === 'home' && !keyword && (
               <div className="cx-landing">
                 <h1>
                   在 <bdi className="truncate">{space}</bdi> 里开始新对话
@@ -1057,10 +1074,10 @@ export default function CommunityApp({ initial, entered, firstInvite, onLogout, 
             {!documentVisible && (keyword || view !== 'home') && (
               <div className="view-heading">
                 <h1>{keyword ? '搜索结果' : pageTitle}</h1>
-                {!wiki && (
+                {!wiki && (!isGmail || mobile) && (
                   <Button className="button primary" aria-label="写树洞" onClick={write}>
                     <SquarePen size={16} />
-                    新对话
+                    {meta.createLabel}
                   </Button>
                 )}
               </div>

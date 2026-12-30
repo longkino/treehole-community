@@ -1,9 +1,84 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 
-export const names = { codex: 'Codex', confluence: 'Confluence' }
-type Theme = keyof typeof names
+export const names = {
+  codex: 'Codex',
+  confluence: 'Confluence',
+  gmail: 'Gmail',
+} as const
+export type Theme = keyof typeof names
+export const themeOrder: readonly Theme[] = ['codex', 'confluence', 'gmail']
+
+export type ThemeMeta = {
+  mark: string
+  tabTitle: string
+  themeColor: string
+  usesInitials: boolean
+  navLabels: { home: string; games: string; saved: string; mine: string }
+  createLabel: string
+  searchPlaceholder: string
+  commentPlaceholder: string
+  entryTitle: string
+  entryAction: string
+  listCaption: string
+  countUnit: string
+  brandName: string
+  sendLabel: string
+}
+
+export const themeMeta: Record<Theme, ThemeMeta> = {
+  codex: {
+    mark: '/codex-theme.svg',
+    tabTitle: 'Codex',
+    themeColor: '#ffffff',
+    usesInitials: false,
+    navLabels: { home: '最近会话', games: '插件', saved: '已收藏', mine: '我的会话' },
+    createLabel: '新对话',
+    searchPlaceholder: '搜索会话',
+    commentPlaceholder: '继续对话…',
+    entryTitle: '新对话',
+    entryAction: '新对话',
+    listCaption: '对话',
+    countUnit: ' 个会话',
+    brandName: 'Codex',
+    sendLabel: '发送',
+  },
+  confluence: {
+    mark: '/confluence-theme.svg',
+    tabTitle: 'Confluence',
+    themeColor: '#ffffff',
+    usesInitials: true,
+    navLabels: { home: '为你推荐', games: '应用', saved: '已加星标', mine: '我的页面' },
+    createLabel: '创建页面',
+    searchPlaceholder: '搜索',
+    commentPlaceholder: '添加评论…',
+    entryTitle: '空间访问',
+    entryAction: '输入邀请码',
+    listCaption: '最近评论',
+    countUnit: ' 条评论',
+    brandName: 'Confluence',
+    sendLabel: '发送',
+  },
+  gmail: {
+    mark: '/gmail-theme.svg',
+    tabTitle: 'Inbox - Mail',
+    themeColor: '#f6f8fc',
+    usesInitials: true,
+    navLabels: { home: 'Inbox', games: 'Spaces', saved: 'Starred', mine: 'Sent' },
+    createLabel: 'Compose',
+    searchPlaceholder: 'Search mail',
+    commentPlaceholder: 'Reply to thread...',
+    entryTitle: 'Mail Access',
+    entryAction: '输入访问码',
+    listCaption: 'Conversations',
+    countUnit: ' threads',
+    brandName: 'Gmail',
+    sendLabel: 'Send',
+  },
+}
+
 const key = 'treehole-theme'
-const parse = (value: string | null): Theme => (value === 'confluence' ? 'confluence' : 'codex')
+const parse = (value: string | null): Theme =>
+  value && Object.prototype.hasOwnProperty.call(names, value) ? (value as Theme) : 'codex'
 function initial(): Theme {
   try {
     return parse(localStorage.getItem(key))
@@ -41,8 +116,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   return <Appearance.Provider value={{ theme, choose }}>{children}</Appearance.Provider>
 }
 
+export function useTheme(): Theme {
+  return useContext(Appearance).theme
+}
+
 export function useConfluence() {
-  return useContext(Appearance).theme === 'confluence'
+  return useTheme() === 'confluence'
 }
 
 export function SpaceArt() {
@@ -84,26 +163,30 @@ export function SpaceArt() {
 }
 
 // Theme artwork is local. Never fetch a third-party image with a community URL.
-export function ThemeMark({ wiki, size = 24 }: { wiki: boolean; size?: number }) {
-  return <img className="theme-mark" alt="" width={size} height={size} src={markPath(wiki)} />
+export function ThemeMark({ theme, wiki, size = 24 }: { theme?: Theme; wiki?: boolean; size?: number }) {
+  const resolved: Theme = theme ?? (wiki ? 'confluence' : 'codex')
+  return <img className="theme-mark" alt="" width={size} height={size} src={themeMeta[resolved].mark} />
 }
 
-const markPath = (wiki: boolean) => (wiki ? '/confluence-theme.svg' : '/codex-theme.svg')
-
 // Only label the signed-in workspace. No post or community in tab history.
-export function useWorkspaceTab(wiki: boolean) {
+export function useWorkspaceTab(themeOrWiki: Theme | boolean) {
+  const theme: Theme = typeof themeOrWiki === 'boolean' ? (themeOrWiki ? 'confluence' : 'codex') : themeOrWiki
   useLayoutEffect(() => {
     const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
-    const original = icon?.href
+    const color = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    const originalIcon = icon?.href
+    const originalColor = color?.content
     const title = document.title
-    const label = wiki ? 'Confluence' : 'Codex'
-    if (icon) icon.href = markPath(wiki)
-    document.title = label
+    const meta = themeMeta[theme]
+    if (icon) icon.href = meta.mark
+    if (color) color.content = meta.themeColor
+    document.title = meta.tabTitle
     return () => {
-      if (icon && original) icon.href = original
-      if (document.title === label) document.title = title
+      if (icon && originalIcon) icon.href = originalIcon
+      if (color && originalColor) color.content = originalColor
+      if (document.title === meta.tabTitle) document.title = title
     }
-  }, [wiki])
+  }, [theme])
 }
 
 const swatches = ['#0052cc', '#ae2e24', '#206a83', '#7f5f01', '#216e4e', '#5e4db2', '#974f0c', '#943d73']
