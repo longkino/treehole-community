@@ -42,7 +42,7 @@ import {
   type Community,
 } from './model'
 import { AdminBadge, ErrorText, Menu, Modal, PlainText, Writer, memberName } from './ui'
-import { Initials, ThemeMark, useConfluence } from './Appearance'
+import { Initials, ThemeMark, themeMeta, useTheme } from './Appearance'
 import { CodexTools, CodexStatus } from './CodexComposer'
 import { useOpenNotes } from './Workspace'
 import { ThreadSidebar, ThreadTitle } from './ThreadNavigation'
@@ -122,7 +122,8 @@ async function copyText(value: string, source: HTMLElement | null, notify: Actio
 
 export function PostCard(props: Actions & { detail?: boolean; onMissing?: () => void }) {
   const { post: p, open, detail, community, update, notify } = props
-  const wiki = useConfluence()
+  const theme = useTheme()
+  const wiki = theme === 'confluence'
   const Like = wiki ? ThumbsUp : Heart
   const canDelete = p.mine || props.isAdmin
   const [busy, working] = useState(false)
@@ -361,7 +362,9 @@ export function Write({
   done: () => void
   initial: Category
 }) {
-  const wiki = useConfluence()
+  const theme = useTheme()
+  const wiki = theme === 'confluence'
+  const meta = themeMeta[theme]
   const [category, set] = useState(initial)
   const url = communityPath(community.id) + '/posts'
   const publishLimit = useSubmitLimit(url)
@@ -400,7 +403,7 @@ export function Write({
   return (
     <Modal
       title="写树洞"
-      heading={<h2>{wiki ? '创建页面' : '新对话'}</h2>}
+      heading={<h2>{meta.createLabel}</h2>}
       close={() => {
         if (!busy) length ? ask(true) : close()
       }}
@@ -408,7 +411,7 @@ export function Write({
     >
       <Form onSubmit={publish} className="stack">
         <div className="inline post-destination">
-          {wiki ? <Initials name={community.nickname} index={avatar} /> : <ThemeMark wiki={false} />}
+          {wiki ? <Initials name={community.nickname} index={avatar} /> : <ThemeMark theme={theme} />}
           <bdi className="community-nickname">{memberName(avatar, community.nickname)}</bdi>
           {isAdmin && <AdminBadge />}
           <span className="hint truncate">发布到 {community.name}</span>
@@ -516,7 +519,9 @@ export function Detail(
     },
 ) {
   const offline = useOffline()
-  const wiki = useConfluence()
+  const theme = useTheme()
+  const wiki = theme === 'confluence'
+  const meta = themeMeta[theme]
   const { post, community, close, update, initialThread } = props
   const notes = useOpenNotes()
   const [collapsed, collapse] = useState(false)
@@ -1034,7 +1039,7 @@ export function Detail(
         {wiki && <Initials index={props.avatar} name={community.nickname} />}
         <TextArea
           ref={editor}
-          placeholder={wiki ? '添加评论…' : '继续对话…'}
+          placeholder={meta.commentPlaceholder}
           onKeyDown={(e) => {
             if (
               e.key === 'Enter' &&
@@ -1052,17 +1057,23 @@ export function Detail(
           {...plainOnly(fail)}
           onChange={(e) => changeText(e.target.value)}
         />
-        {!wiki && <CodexTools quote={quotePost} length={length} />}
+        {theme === 'codex' && <CodexTools quote={quotePost} length={length} />}
         <Button
           className="button primary"
           aria-label={replyLimit.seconds ? undefined : '发送'}
           aria-keyshortcuts="Control+Enter Meta+Enter"
           disabled={busy || offline || !length || length > 500 || discard || !!replyLimit.seconds}
         >
-          {replyLimit.seconds ? replyLimit.seconds + ' 秒后重试' : wiki ? '发送' : <ArrowUp size={19} />}
+          {replyLimit.seconds ? (
+            replyLimit.seconds + ' 秒后重试'
+          ) : theme === 'codex' ? (
+            <ArrowUp size={19} />
+          ) : (
+            meta.sendLabel
+          )}
         </Button>
       </Form>
-      {!wiki && <CodexStatus space={props.space} length={length} />}
+      {theme === 'codex' && <CodexStatus space={props.space} length={length} />}
     </Modal>
   )
 }
